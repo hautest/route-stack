@@ -24,10 +24,10 @@ function Home() {
   const { category, items } = Route.useLoaderData();
   return (
     <div className="page">
-      <Header title="홈" back={false} />
+      <Header title="Home" back={false} />
       <nav className="chips">
         <Link className={category ? "chip" : "chip on"} to="/">
-          전체
+          All
         </Link>
         {CATEGORIES.map((c) => (
           <Link
@@ -41,24 +41,24 @@ function Home() {
         ))}
       </nav>
       <nav className="quick">
-        <Link to="/about">소개</Link>
+        <Link to="/about">About</Link>
         <Link to="/products" search={{ id: 1 }}>
-          상품
+          Product
         </Link>
-        <Link to="/orders">주문</Link>
-        <Link to="/settings">설정</Link>
-        <Link to="/lab">실험실</Link>
-        <Link to="/slow">느린 페이지</Link>
-        <Link to="/error">오류 페이지</Link>
-        <Link to="/crash">앱 오류</Link>
+        <Link to="/orders">Orders</Link>
+        <Link to="/settings">Settings</Link>
+        <Link to="/lab">Lab</Link>
+        <Link to="/slow">Slow page</Link>
+        <Link to="/error">Error page</Link>
+        <Link to="/crash">App error</Link>
         <Link to="/items/$id" params={{ id: "999" }}>
-          삭제된 글
+          Deleted post
         </Link>
         <Link to="/items/$id" params={{ id: "1" }} search={{ fail: 1 }}>
-          불러오기 실패
+          Load failure
         </Link>
-        <a href="/about">소개(문서 이동)</a>
-        <a href="https://example.com">외부 링크</a>
+        <a href="/about">About (full page load)</a>
+        <a href="https://example.com">External link</a>
       </nav>
       <Feed key={category ?? ""} category={category} initial={items} />
     </div>
@@ -108,7 +108,7 @@ function Feed({
     <>
       {newCount > 0 && (
         <div className="banner" role="status">
-          새 글 {newCount}개
+          {newCount} new posts
           <button
             className="like"
             onClick={() => {
@@ -116,7 +116,7 @@ function Feed({
               setNewCount(0);
             }}
           >
-            확인
+            OK
           </button>
         </div>
       )}
@@ -149,7 +149,7 @@ function Feed({
         onClick={loadMore}
         disabled={loading}
       >
-        {loading ? "불러오는 중…" : "더 보기"}
+        {loading ? "Loading…" : "Load more"}
       </button>
     </>
   );

@@ -1,73 +1,73 @@
 # tanstack-start (:3104)
 
-TanStack Start로 만든 route-stack 테스트 앱(기준선, route-stack 없음). 사용자 기능·경로·최종 결과는 다른 라우터 앱과 같다.
+A route-stack test app built with TanStack Start (baseline, no route-stack). User features, routes and end results are the same as the other router apps.
 
-## 생성
+## Generation
 
 ```sh
 npx @tanstack/cli@0.71.1 create tanstack-start --no-examples --no-toolchain --no-git --no-install --no-intent --package-manager pnpm -y
 ```
 
-생성된 옵션(`.cta.json`): `mode: file-router`, `typescript: true`, `tailwind: true`, `projectPreset: default`, `includeExamples: false`, `routerOnly: false`, `framework: react`, add-on 없음.
+Generated options (`.cta.json`): `mode: file-router`, `typescript: true`, `tailwind: true`, `projectPreset: default`, `includeExamples: false`, `routerOnly: false`, `framework: react`, no add-ons.
 
-버전(설치 기준): @tanstack/react-start 1.169.1, @tanstack/react-router 1.170.44, @tanstack/react-router-devtools 1.167.2, @tanstack/react-devtools 0.10.13, react·react-dom 19.3.0, vite 8.3.4, typescript 6.0.3, tailwindcss 4.3.3.
+Versions (as installed): @tanstack/react-start 1.169.1, @tanstack/react-router 1.170.44, @tanstack/react-router-devtools 1.167.2, @tanstack/react-devtools 0.10.13, react·react-dom 19.3.0, vite 8.3.4, typescript 6.0.3, tailwindcss 4.3.3.
 
-### 템플릿 라우터 기본값 (`src/router.tsx`, 그대로 둠)
+### Template router defaults (`src/router.tsx`, left as is)
 
 - `scrollRestoration: true`
 - `defaultPreload: 'intent'`
 - `defaultPreloadStaleTime: 0`
-- `defaultViewTransition`: 설정 없음(꺼짐)
-- pending 기본값(`pendingMs` 1000, `pendingMinMs` 500)도 그대로.
+- `defaultViewTransition`: not set (off)
+- Pending defaults (`pendingMs` 1000, `pendingMinMs` 500) are also left as is.
 
-### 생성 후 바꾼 것
+### Changes after generation
 
-- `package.json`: react·react-dom을 19.3.0으로 고정, 포트 3104(`dev`, `start`), `typecheck: tsc --noEmit` 추가, 템플릿의 `pnpm.onlyBuiltDependencies`와 `pnpm-workspace.yaml`은 루트 `pnpm-workspace.yaml`로 옮김.
-- `typecheck`가 `tsr generate`를 부르지 않는 이유: `tsr generate`는 Start용 `Register`(ssr·router) 선언이 빠진 routeTree를 만든다. `src/routeTree.gen.ts`는 `vite build`/`vite dev`(Start 플러그인)가 만든 것을 커밋한다.
-- `src/styles.css`: 템플릿의 `@import "tailwindcss";`는 두고 앱 CSS(평범한 CSS)로 교체.
-- 루트 `<html lang="ko">`, 기본 title 변경. devtools(`TanStackDevtools`)는 템플릿대로 `shellComponent`에 둠 (production 빌드에서 플러그인이 제거).
-- 템플릿 데모 `index.tsx` 내용을 앱 홈으로 교체. `public/clip.mp4`(자동재생 영상) 추가.
+- `package.json`: pinned react·react-dom to 19.3.0, port 3104 (`dev`, `start`), added `typecheck: tsc --noEmit`, moved the template's `pnpm.onlyBuiltDependencies` and `pnpm-workspace.yaml` to the root `pnpm-workspace.yaml`.
+- Why `typecheck` does not call `tsr generate`: `tsr generate` produces a routeTree without the Start `Register` (ssr·router) declaration. The `src/routeTree.gen.ts` committed is the one produced by `vite build`/`vite dev` (Start plugin).
+- `src/styles.css`: kept the template's `@import "tailwindcss";` and replaced the rest with the app CSS (plain CSS).
+- Changed the default title. devtools (`TanStackDevtools`) stay in `shellComponent` as in the template (the plugin removes them in the production build).
+- Replaced the template demo `index.tsx` content with the app home. Added `public/clip.mp4` (autoplay video).
 
-## route-stack을 감쌀 곳
+## Where route-stack wraps
 
-`src/routes/__root.tsx`의 `RootComponent` 안 `<Outlet />` 한 줄. 탭바(`TabBar`)·토스트(`ToastProvider`)·확인 모달(`ConfirmProvider`, portal)은 그 바깥이다. 헤더(뒤로 가기 = `router.history.back()`)는 각 화면 안.
+The single `<Outlet />` line inside `RootComponent` in `src/routes/__root.tsx`. The tab bar (`TabBar`), toast (`ToastProvider`) and confirm modal (`ConfirmProvider`, portal) are outside it. The header (back = `router.history.back()`) is inside each screen.
 
-## 경로와 구현
+## Routes and implementation
 
-데이터는 모두 `src/api.ts`의 server function(`createServerFn`)이 서버 메모리의 가짜 데이터를 돌려준다. 로그인 쿠키 이름은 `tss_session`.
+All data comes from server functions (`createServerFn`) in `src/api.ts`, which return fake data from server memory. The login cookie is named `tss_session`.
 
-| 경로                              | 구현                                                                                                                                                                |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`, `/?category=`, `/?rows=1000` | loader(`getFeed`), 카테고리 칩 push, 더 보기·새 글 polling(30초)도 server fn                                                                                        |
-| `/about`                          | 정적                                                                                                                                                                |
-| `/search`                         | `navigate({ search, replace: true })`로 `?q=` 갱신, 제출은 `/search/results`로 push                                                                                 |
-| `/search/results?q=`              | loader(`search`), `sort` 없으면 마운트 때 `sort=new` replace                                                                                                        |
-| `/items/$id`                      | 레이아웃 route(`items/$id/route.tsx`) loader 300ms, React context로 상세·수정에 공유, `head()`로 문서 title, `?delay=`·`?fail=1`                                    |
-| `/items/$id/edit`                 | `useBlocker({ shouldBlockFn, withResolver: true })` + 루트 확인 모달. 저장 = server fn → `router.invalidate()` → `navigate({ replace: true, ignoreBlocker: true })` |
-| `/products?id=`                   | loader 300ms                                                                                                                                                        |
-| `/me`                             | `beforeLoad`에서 `redirect` (렌더 전)                                                                                                                               |
-| `/orders?delay=`                  | loader가 server fn(기본 1200ms)을 기다린 뒤 비로그인이면 `throw redirect`, `pendingComponent`                                                                       |
-| `/settings`                       | 클라이언트 가드(`useEffect` + `navigate({ replace: true })`)                                                                                                        |
-| `/login?next=`                    | 로그인 상태면 `beforeLoad` redirect. 버튼 → 쿠키 설정 → `next`로 replace                                                                                            |
-| `/lab`                            | sticky, 화면 안 fixed 바, 캐러셀, 내부 스크롤, 화면 소유 portal 모달                                                                                                |
-| `/slow`                           | loader 3초                                                                                                                                                          |
-| `/error`                          | 렌더 오류 → 그 route의 `errorComponent`                                                                                                                             |
-| `/crash`                          | `errorComponent: false`로 루트 route `errorComponent`까지 올라감 (탭바 포함 앱 전체가 바뀜)                                                                         |
-| `/items/999`                      | server fn이 `notFound()` → `items/$id`의 `notFoundComponent`                                                                                                        |
-| `/items/1?fail=1`                 | server fn 오류 → `items/$id`의 `errorComponent`. production에서는 server fn 오류 메시지가 그대로 오지 않아 고정 문구를 보여 줌                                      |
-| 없는 경로                         | 루트 `notFoundComponent` (탭바 유지)                                                                                                                                |
+| Route                             | Implementation                                                                                                                                                          |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`, `/?category=`, `/?rows=1000` | loader (`getFeed`), category chip push, load more and new-post polling (30 seconds) are server fns too                                                                  |
+| `/about`                          | Static                                                                                                                                                                  |
+| `/search`                         | `?q=` updated with `navigate({ search, replace: true })`, submit pushes to `/search/results`                                                                            |
+| `/search/results?q=`              | loader (`search`), `sort=new` replace on mount when `sort` is missing                                                                                                   |
+| `/items/$id`                      | Layout route (`items/$id/route.tsx`) loader 300ms, shared with detail and edit through React context, document title from `head()`, `?delay=`·`?fail=1`                 |
+| `/items/$id/edit`                 | `useBlocker({ shouldBlockFn, withResolver: true })` + root confirm modal. Save = server fn → `router.invalidate()` → `navigate({ replace: true, ignoreBlocker: true })` |
+| `/products?id=`                   | loader 300ms                                                                                                                                                            |
+| `/me`                             | `redirect` in `beforeLoad` (before render)                                                                                                                              |
+| `/orders?delay=`                  | loader waits for a server fn (default 1200ms), then `throw redirect` when logged out, `pendingComponent`                                                                |
+| `/settings`                       | Client guard (`useEffect` + `navigate({ replace: true })`)                                                                                                              |
+| `/login?next=`                    | `beforeLoad` redirect when logged in. Button → set cookie → replace to `next`                                                                                           |
+| `/lab`                            | sticky, fixed bar inside the screen, carousel, inner scroll, screen-owned portal modal                                                                                  |
+| `/slow`                           | loader 3 seconds                                                                                                                                                        |
+| `/error`                          | Render error → that route's `errorComponent`                                                                                                                            |
+| `/crash`                          | `errorComponent: false` bubbles up to the root route `errorComponent` (the whole app, tab bar included, changes)                                                        |
+| `/items/999`                      | server fn calls `notFound()` → `notFoundComponent` of `items/$id`                                                                                                       |
+| `/items/1?fail=1`                 | server fn error → `errorComponent` of `items/$id`. In production the server fn error message does not come through as is, so fixed text is shown                        |
+| Unknown path                      | Root `notFoundComponent` (the tab bar stays)                                                                                                                            |
 
-## 실행
+## Run
 
 ```sh
 pnpm --filter tanstack-start build
-pnpm --filter tanstack-start start   # vite preview가 SSR 서버(dist/server/server.js)까지 띄움, http://localhost:3104
-pnpm --filter tanstack-start dev     # 개발 서버, 같은 포트
+pnpm --filter tanstack-start start   # vite preview also starts the SSR server (dist/server/server.js), http://localhost:3104
+pnpm --filter tanstack-start dev     # dev server, same port
 ```
 
-## 실측 기록 (Chromium, production 빌드)
+## Measurements (Chromium, production build)
 
-- `/orders` 비로그인 클라이언트 이동: 클릭 즉시 URL이 `/orders`로 push(이전 화면 유지) → 약 1000ms에 `pendingComponent` 커밋 → 1200ms에 `/login?next=%2Forders`로 replace (history 길이 그대로).
-- `/me`(push 이동): `/me` push 뒤 `/login?next=%2Fme`로 replace. history 1개 증가, back은 이동 전 화면. 탭바 마이는 `replace` 링크라 history가 늘지 않는다.
-- 막힌 이동의 확인 모달은 TanStack 쪽 `withResolver` 대기로 열린다. `enableBeforeUnload`는 입력이 바뀌었을 때만 켬.
-- 수정 저장 뒤 같은 레이아웃 match로 이동하면 loader를 다시 기다리지 않고 이전 데이터로 그려지므로 `router.invalidate()`를 먼저 부른다.
+- Client navigation to `/orders` while logged out: the URL is pushed to `/orders` right on click (the previous screen stays) → `pendingComponent` commits at about 1000ms → replace to `/login?next=%2Forders` at 1200ms (history length unchanged).
+- `/me` (push navigation): `/me` is pushed, then replaced with `/login?next=%2Fme`. History grows by one, and back goes to the screen before the navigation. The tab bar's Me is a `replace` link, so history does not grow.
+- The confirm modal for a blocked navigation opens while TanStack waits on `withResolver`. `enableBeforeUnload` is on only when the input has changed.
+- After saving an edit, navigating to the same layout match renders with the old data without waiting for the loader again, so `router.invalidate()` is called first.

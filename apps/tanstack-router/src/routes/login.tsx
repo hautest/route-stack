@@ -18,20 +18,20 @@ function Login() {
   const toast = useToast();
   return (
     <div className="page">
-      <Header title="로그인" />
+      <Header title="Log in" />
       <div className="content stack">
-        <p>로그인하면 마이, 주문, 설정을 볼 수 있어요.</p>
+        <p>Log in to see Me, Orders, and Settings.</p>
         <button
           className="button"
           onClick={() => {
             login();
-            toast("로그인했어요");
+            toast("Logged in");
             navigate({ href: safeNext(next ?? null), replace: true });
           }}
         >
-          로그인
+          Log in
         </button>
-        <Link to="/about">서비스 소개</Link>
+        <Link to="/about">About this app</Link>
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { useItem } from "../../../item-context";
 import { useConfirm, useToast } from "../../../ui";
 
 export const Route = createFileRoute("/items/$id/edit")({
-  head: ({ match }) => ({ meta: [{ title: `수정: 글 ${match.params.id}` }] }),
+  head: ({ match }) => ({ meta: [{ title: `Edit: Post ${match.params.id}` }] }),
   component: ItemEdit,
 });
 
@@ -27,7 +27,7 @@ function ItemEdit() {
 
   useEffect(() => {
     if (blocker.status !== "blocked") return;
-    confirm("저장하지 않고 나갈까요?").then((ok) =>
+    confirm("Leave without saving?").then((ok) =>
       ok ? blocker.proceed() : blocker.reset(),
     );
   }, [blocker, confirm]);
@@ -38,7 +38,7 @@ function ItemEdit() {
       onSubmit={async (e) => {
         e.preventDefault();
         await updateItem(item.id, title, body);
-        toast("저장했어요");
+        toast("Saved");
         await router.invalidate();
         navigate({
           to: "/items/$id",
@@ -49,7 +49,7 @@ function ItemEdit() {
       }}
     >
       <label className="stack">
-        제목
+        Title
         <input
           className="field"
           name="title"
@@ -58,7 +58,7 @@ function ItemEdit() {
         />
       </label>
       <label className="stack">
-        본문
+        Content
         <textarea
           className="field"
           name="body"
@@ -67,7 +67,7 @@ function ItemEdit() {
         />
       </label>
       <button className="button" type="submit">
-        저장
+        Save
       </button>
     </form>
   );

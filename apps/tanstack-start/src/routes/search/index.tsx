@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Header } from "../../ui";
 
-const POPULAR = ["리액트", "라우터", "스택"];
+const POPULAR = ["React", "Router", "Stack"];
 
 export const Route = createFileRoute("/search/")({
   validateSearch: (search: Record<string, unknown>): { q?: string } => ({
@@ -18,7 +18,7 @@ function Search() {
 
   return (
     <div className="page">
-      <Header title="탐색" back={false} />
+      <Header title="Explore" back={false} />
       <div className="content stack">
         <form
           onSubmit={(e) => {
@@ -30,7 +30,7 @@ function Search() {
             className="field"
             type="search"
             name="q"
-            placeholder="검색어를 입력하세요"
+            placeholder="Search"
             autoFocus
             value={text}
             onChange={(e) => {
@@ -43,7 +43,7 @@ function Search() {
           />
         </form>
         <div>
-          <p className="muted">인기 검색어</p>
+          <p className="muted">Popular searches</p>
           <div className="row">
             {POPULAR.map((word) => (
               <Link

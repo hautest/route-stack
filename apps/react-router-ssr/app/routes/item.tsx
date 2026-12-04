@@ -15,9 +15,12 @@ export async function loader({ params, request }: Route.LoaderArgs) {
     // Thrown as data responses so the message survives production error sanitizing.
     if (error instanceof NotFoundError)
       throw data(error.message, { status: 404 });
-    throw data(error instanceof Error ? error.message : "오류가 났어요.", {
-      status: 500,
-    });
+    throw data(
+      error instanceof Error ? error.message : "Something went wrong.",
+      {
+        status: 500,
+      },
+    );
   }
 }
 
@@ -41,12 +44,14 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   const notFound = isRouteErrorResponse(error) && error.status === 404;
   return (
     <div className="page">
-      <Header title={notFound ? "글 없음" : "오류"} />
+      <Header title={notFound ? "No post" : "Error"} />
       <div className="error">
         <p>
-          {isRouteErrorResponse(error) ? String(error.data) : "오류가 났어요."}
+          {isRouteErrorResponse(error)
+            ? String(error.data)
+            : "Something went wrong."}
         </p>
-        <Link to="/">홈으로</Link>
+        <Link to="/">Go home</Link>
       </div>
     </div>
   );

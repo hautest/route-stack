@@ -6,9 +6,9 @@ import { useToast } from "../ui";
 export function LogoutButton() {
   const toast = useToast();
   return (
-    <form action={logout} onSubmit={() => toast("로그아웃했어요")}>
+    <form action={logout} onSubmit={() => toast("Logged out")}>
       <button className="button secondary" type="submit">
-        로그아웃
+        Log out
       </button>
     </form>
   );

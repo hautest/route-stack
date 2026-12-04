@@ -486,7 +486,7 @@ test("1. push from a scrolled list lifts two layers, then shows one screen and k
 
   // The hidden screen still holds its own page, not a copy of the pushed one.
   const kept = page.locator(`[data-stack-screen="${homeId}"]`);
-  await expect(kept.locator(".header h1")).toHaveText("홈");
+  await expect(kept.locator(".header h1")).toHaveText("Home");
   expect(await kept.locator(".card").count()).toBeGreaterThan(100);
 });
 
@@ -748,13 +748,13 @@ test.describe("7. query", () => {
   test("a sort replace on the results keeps the screen, without a slide", async ({
     page,
   }) => {
-    await page.goto("/search/results?q=스택&sort=new");
+    await page.goto("/search/results?q=Stack&sort=new");
     await page.waitForLoadState("networkidle");
     const id = await shownId(page);
 
     const sortMark = await mark(page);
     await clickLink(page, ".tabs a", 1);
-    await waitPath(page, "/search/results?q=스택&sort=popular");
+    await waitPath(page, "/search/results?q=Stack&sort=popular");
     await nextFrames(page, 5);
 
     expect(await shownId(page)).toBe(id);
@@ -804,8 +804,8 @@ test.describe("7. query", () => {
     const id = await shownId(page);
 
     const typingMark = await mark(page);
-    await input.pressSequentially("스택", { delay: 50 });
-    await waitPath(page, "/search?q=스택");
+    await input.pressSequentially("Stack", { delay: 50 });
+    await waitPath(page, "/search?q=Stack");
     await nextFrames(page, 5);
 
     expect(await shownId(page)).toBe(id);
@@ -817,7 +817,7 @@ test.describe("7. query", () => {
     expect(await input.evaluate((el) => el === document.activeElement)).toBe(
       true,
     );
-    expect(await input.inputValue()).toBe("스택");
+    expect(await input.inputValue()).toBe("Stack");
   });
 });
 
@@ -831,7 +831,7 @@ test("8. scrolling to the comments adds no history entry and no slide", async ({
   const length = await page.evaluate(() => history.length);
 
   const scrollMark = await mark(page);
-  await page.getByRole("button", { name: "댓글 보기 ↓" }).click();
+  await page.getByRole("button", { name: "Go to comments ↓" }).click();
   await nextFrames(page, 5);
 
   expect(await shownId(page)).toBe(id);
@@ -871,7 +871,7 @@ test.describe("9. redirect during a slide is one slide", () => {
     expect(risingEdges(await framesSince(page, pushMark))).toBe(1);
     await expect(
       page.locator(".header h1").filter({ visible: true }),
-    ).toHaveText("로그인");
+    ).toHaveText("Log in");
     await shownId(page);
   });
 
@@ -894,7 +894,7 @@ test.describe("9. redirect during a slide is one slide", () => {
     );
     await expect(
       page.locator(".header h1").filter({ visible: true }),
-    ).toHaveText("로그인");
+    ).toHaveText("Log in");
     await shownId(page);
   });
 });
@@ -909,11 +909,11 @@ test("10. a blocker stops a swipe back and slides back to rest; confirming leave
   await page.waitForLoadState("networkidle");
 
   let stepMark = await mark(page);
-  await page.getByRole("link", { name: "수정" }).click();
+  await page.getByRole("link", { name: "Edit", exact: true }).click();
   await waitPath(page, "/items/3/edit");
   await settled(page, stepMark);
   const title = page.locator('input[name="title"]').filter({ visible: true });
-  await title.fill("저장 안 할 제목");
+  await title.fill("Unsaved title");
 
   const touch = await finger(page, browserName);
   stepMark = await mark(page);
@@ -938,15 +938,15 @@ test("10. a blocker stops a swipe back and slides back to rest; confirming leave
   // router's: React Router restores it at once, TanStack keeps the entry
   // history went to until the user answers.
   await expect(title).toBeVisible();
-  expect(await title.inputValue()).toBe("저장 안 할 제목");
+  expect(await title.inputValue()).toBe("Unsaved title");
 
   stepMark = await mark(page);
-  await dialog.getByRole("button", { name: "나가기" }).click();
+  await dialog.getByRole("button", { name: "Leave", exact: true }).click();
   await waitPath(page, "/items/3");
   await settled(page, stepMark);
   await expect(
     page.locator(".header h1").filter({ visible: true }),
-  ).not.toHaveText(/수정/);
+  ).not.toHaveText(/Edit/);
   await shownId(page);
 });
 
@@ -960,7 +960,7 @@ test("10b. a blocker that lets the swipe back go slides once", async ({
   await page.waitForLoadState("networkidle");
 
   let stepMark = await mark(page);
-  await page.getByRole("link", { name: "수정" }).click();
+  await page.getByRole("link", { name: "Edit", exact: true }).click();
   await waitPath(page, "/items/3/edit");
   await settled(page, stepMark);
 

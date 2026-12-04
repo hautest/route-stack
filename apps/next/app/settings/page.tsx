@@ -24,7 +24,7 @@ export default function Settings() {
 
   return (
     <div className="page">
-      <Header title="설정" />
+      <Header title="Settings" />
       {loggedIn ? (
         <div className="content stack">
           <label className="row">
@@ -33,7 +33,7 @@ export default function Settings() {
               checked={push}
               onChange={(e) => setPush(e.target.checked)}
             />
-            푸시 알림
+            Push notifications
           </label>
           <label className="row">
             <input
@@ -41,11 +41,11 @@ export default function Settings() {
               checked={email}
               onChange={(e) => setEmail(e.target.checked)}
             />
-            이메일 알림
+            Email notifications
           </label>
         </div>
       ) : (
-        <p className="loading">로그인 확인 중…</p>
+        <p className="loading">Checking login…</p>
       )}
     </div>
   );

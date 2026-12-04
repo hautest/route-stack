@@ -1,13 +1,13 @@
 // Fake API kept in memory. Deterministic so every run sees the same content.
 
 export const CATEGORIES = [
-  { id: "daily", label: "일상" },
-  { id: "dev", label: "개발" },
-  { id: "qna", label: "질문" },
-  { id: "photo", label: "사진" },
+  { id: "daily", label: "Daily" },
+  { id: "dev", label: "Dev" },
+  { id: "qna", label: "Q&A" },
+  { id: "photo", label: "Photos" },
 ];
 
-const TOPICS = ["리액트", "라우터", "스택", "애니메이션", "캐시", "스크롤"];
+const TOPICS = ["React", "Router", "Stack", "Animation", "Cache", "Scroll"];
 const ITEM_COUNT = 2000;
 const DELETED_ID = 999;
 const VIDEO_ID = 3;
@@ -56,14 +56,16 @@ function makeItem(id: number): Item {
   const topic = TOPICS[id % TOPICS.length];
   return {
     id,
-    title: `${topic} 이야기 ${id}`,
+    title: `${topic} post ${id}`,
     body: [
-      `${topic}에 관한 ${id}번째 글입니다.`,
-      "화면을 오래 내려야 댓글이 보이도록 본문을 길게 씁니다. ".repeat(12),
-      "앱처럼 화면이 쌓이고 뒤로 가면 이전 화면이 그대로 남아 있으면 좋겠습니다. ".repeat(
+      `Post #${id}, about ${topic}.`,
+      "The body is long, so you have to scroll a while to reach the comments. ".repeat(
         12,
       ),
-      "마지막 문단입니다. ".repeat(10),
+      "Screens should stack like in an app, and going back should show the previous screen as it was. ".repeat(
+        12,
+      ),
+      "This is the last paragraph. ".repeat(10),
     ],
     category: CATEGORIES[id % CATEGORIES.length].id,
     author: `user${id % 17}`,
@@ -112,14 +114,14 @@ export async function getNewPostCount(since: number) {
 
 export async function getItem(id: number, { delay = 300, fail = false } = {}) {
   await wait(delay);
-  if (fail) throw new Error("글을 불러오지 못했어요.");
-  if (!exists(id)) throw new NotFoundError(`글 ${id}을 찾을 수 없어요.`);
+  if (fail) throw new Error("Couldn't load the post.");
+  if (!exists(id)) throw new NotFoundError(`Post ${id} not found.`);
   const item = makeItem(id);
   return {
     ...item,
     comments: Array.from(
       { length: (id % 5) + 4 },
-      (_, i) => `댓글 ${i + 1}: ${item.title} 잘 읽었어요.`,
+      (_, i) => `Comment ${i + 1}: Enjoyed reading ${item.title}.`,
     ),
     related: nextIds(id, 3).map(makeItem),
     views: views.get(id) ?? 0,
@@ -150,8 +152,8 @@ export async function getProduct(id: number) {
   if (!Number.isInteger(id) || id < 1 || id > 50) return null;
   return {
     id,
-    name: `상품 ${id}`,
+    name: `Product ${id}`,
     price: 1000 * ((id % 9) + 1),
-    description: `${id}번 상품 설명입니다. `.repeat(8),
+    description: `Description of product ${id}. `.repeat(8),
   } satisfies Product;
 }

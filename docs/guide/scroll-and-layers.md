@@ -1,42 +1,19 @@
 # Scroll & Layers
 
-## Scroll is per screen
+The stack saves the window scroll of each screen, and stacks both screens as `position: fixed` layers while they slide.
 
-The stack owns the window scroll. Each screen keeps its own position: leave a list scrolled halfway, come back, and it is still halfway.
+## Scroll position per screen {#scroll-is-per-screen}
 
-- A new screen starts at the top, or at the element `location.hash` points to (with its `scroll-margin-top`).
-- A screen you go back to gets its saved position.
-- `history.scrollRestoration` is set to `manual` while the stack is mounted.
-- Router scroll restoration (`<ScrollRestoration>`, TanStack `scrollRestoration`) can stay on; the stack restores after it. With SSR (TanStack Start), though, TanStack scrolls the window to the top when it hydrates: see [TanStack Router](/guide/routers#tanstack-router).
-- Scroll areas inside a page (`overflow: auto` elements) keep their own position: the browser keeps it, since the DOM stays.
-- Moving inside one screen (`/page` to `/page#section` and back) does not restore scroll: it is the same screen.
+Each screen keeps its own scroll position. Leave a list scrolled halfway, come back, and it is still halfway.
 
-## How a slide looks
+- A new screen starts at the top. If the URL has a `#id`, it starts at that element.
+- Router scroll restoration can stay on. TanStack Start [needs a setting changed](/guide/routers#tanstack-router).
+- Scroll areas inside a page (`overflow: auto` elements) keep their position too.
+- Moving within one screen (`/page` to `/page#section` and back) does not restore scroll. Native `#` anchor navigation is [not supported](/reference/limitations#routers).
 
-During a slide both screens are lifted out of the page into `position: fixed` layers, as wide as the stack and down to the end of the viewport, each showing its content at its own scroll. When the slide ends they drop back into the page. Behind the layers the window is scrolled ahead to where the arriving screen sits, so the drop changes nothing on screen.
+## Placing headers and tab bars {#outside-the-stack}
 
-What this means for your CSS:
-
-- `position: fixed` elements inside a screen (a floating button, a tab bar in the screen) stay in place in their layer. In a stack narrower than the viewport (beside a sidebar), they are placed against the stack's edges while their screen slides. The sliding screens are not clipped to the stack: what is beside it in the normal flow is slid over, so draw it over the stack (`position: fixed`, or `position: relative` with a `z-index`).
-- The layers are painted with the background of the first element, from the stack root up, that has one (`body`, `html`…), or else the page default.
-- While a slide runs, the screen leaving is `inert`: no taps, no focus, no keyboard. The screen arriving takes focus (an `autoFocus`, a `focus()` in an effect) but no taps, and where a focus scrolls it down to a field, the slide ends there (a field above where it sits is focused without scrolling). Touches and the wheel on the stack scroll nothing while a slide runs (a finger put down during one, until it lifts), as in UIKit. Elements outside the stack that are drawn over it (a fixed tab bar, a sidebar) keep working.
-
-## Outside the stack
-
-Elements outside `<Stack>` do not move with the screens. How they look during a slide depends on their positioning:
-
-| Outside element                               | During a slide                                                                                                                                                                                                                                                                                                                                                                                       |
-| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `position: fixed`                             | Stays exactly in place. **Use this.**                                                                                                                                                                                                                                                                                                                                                                |
-| In the normal flow above the stack (a header) | Not covered, but it pops in or out at the start or end of the slide when the two screens sit at different scroll positions. It is also out of view for a frame or two when a slide goes to a screen at the top from less than a viewport down: behind the layers, the window goes there by way of a viewport down. See [Troubleshooting](/reference/troubleshooting#a-header-above-the-stack-jumps). |
-| In the normal flow below the stack (a footer) | Covered by the layers during the slide, shown again when it ends.                                                                                                                                                                                                                                                                                                                                    |
-| `position: sticky`                            | Like the normal flow until it sticks, like fixed while stuck.                                                                                                                                                                                                                                                                                                                                        |
-| `position: relative`                          | Like the normal flow. With a `z-index`, or below the stack, it is drawn over the sliding screens while in view; otherwise the layers cover it.                                                                                                                                                                                                                                                       |
-| `position: absolute`                          | Takes no room, so the layers start at the top. With a `z-index`, it is drawn over the sliding screens; without, the layers hide it until the slide ends. Either way it scrolls with the window, so it pops in or out when the screens sit at different scroll positions.                                                                                                                             |
-
-The window itself moves behind the layers during a slide: to the scroll of the screen arriving, and on its way to the top by way of a viewport down (iOS Safari drops a scroll straight to the top from under its bar). A `scroll` listener on the window sees these moves. Ignore them while a screen carries `data-stack-animating`.
-
-Make shared headers and tab bars `position: fixed`, or put them inside the stack to slide with each screen.
+Make shared headers and tab bars `position: fixed`, or put them inside the stack to slide with each screen:
 
 ```tsx
 <>
@@ -47,13 +24,48 @@ Make shared headers and tab bars `position: fixed`, or put them inside the stack
 </>
 ```
 
-- The stack root sets `isolation: isolate`: the layers' `z-index` stays inside it, and fixed elements outside keep their order.
-- Keep `transform` and similar properties off the ancestors of `<Stack>`: the layers would be placed relative to that element, not the viewport. For the list of properties, see [Troubleshooting](/reference/troubleshooting#screens-slide-to-the-wrong-place-or-vanish).
-- Portals (modals, toasts) render outside the stack and stay put. Closing them on navigation is the app's job.
+| Outside element                           | During a slide                                                                                                                                                         |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `position: fixed`                         | Stays exactly in place. **Use this.**                                                                                                                                  |
+| No `position`, above the stack (a header) | Pops in or out at the start or end of a slide when the two screens sit at different scroll positions.                                                                  |
+| No `position`, below the stack (a footer) | Covered by the screens during the slide, shown again when it ends.                                                                                                     |
+| `position: sticky`                        | Like an element with no `position` until it sticks, like fixed while stuck.                                                                                            |
+| `position: relative` above the stack      | Drawn over the screens with a `z-index`. Without one, like an element with no `position`.                                                                              |
+| `position: relative` below the stack      | Drawn over the screens.                                                                                                                                                |
+| `position: absolute`                      | Drawn over the screens with a `z-index`, covered without one. It scrolls with the window, so it pops in or out when the two screens sit at different scroll positions. |
 
-## Elements on their own layer: `data-stack-animating`
+If a header above the stack jumps, see [Troubleshooting](/reference/troubleshooting#a-header-above-the-stack-jumps).
 
-On iOS, an element WebKit draws on its own layer (a composited layer) goes blank for a frame or two when a slide starts ([WebKit bug 310087](https://bugs.webkit.org/show_bug.cgi?id=310087)). WebKit draws these on their own layer:
+- However high a `z-index` inside a screen goes, it does not rise above elements outside the stack: the stack root sets `isolation: isolate`.
+- With `transform` or a similar property on an ancestor of `<Stack>`, screens slide to the wrong place or vanish. See [Troubleshooting](/reference/troubleshooting#screens-slide-to-the-wrong-place-or-vanish).
+- Modals and toasts in a portal stay put during a slide. To close them on navigation, the app closes them itself.
+
+## During a slide {#how-a-slide-looks}
+
+A push from A to B. A blue border marks a `position: fixed` layer.
+
+<SlideLayers />
+
+- `position: fixed` elements inside a screen (a floating button, a tab bar) stay in place against their layer, not the viewport.
+- With a sidebar or similar beside the stack, the screen moving left passes over it. To keep the sidebar on top, make it `position: fixed`, or `position: relative` with a `z-index`.
+- The screen leaving is `inert`: it takes no taps, no focus and no keyboard input.
+- The screen arriving takes focus (an `autoFocus`, a `focus()` in an effect) but no taps. Where a focus scrolls it down to a field, the slide ends there.
+- Touches and the wheel on the stack scroll nothing. Elements outside the stack (a fixed tab bar, a sidebar) keep working.
+- The layers take the first background found from the stack root up (`body`, `html`…).
+- The window scrolls behind the layers, so a window `scroll` listener sees those moves. Ignore them while `data-stack-animating` is set. See [Scrolling ahead](/how-it-works/overview#scrolling-ahead) for why.
+
+## Stopping flashes on iOS {#elements-on-their-own-layer-data-stack-animating}
+
+On iOS, an element WebKit draws on its own layer (a composited layer) goes blank for a frame or two when a slide starts ([WebKit bug 310087](https://bugs.webkit.org/show_bug.cgi?id=310087)). The stack sets `data-stack-animating` on the two sliding screens. Under it, stop drawing those elements on their own layer:
+
+```css
+[data-stack-animating] .carousel {
+  overflow-x: hidden;
+  will-change: auto;
+}
+```
+
+WebKit draws these on their own layer:
 
 - `translate3d()`, `translateZ()`, `rotateX()`, `rotateY()`, `matrix3d()`
 - `perspective`, `transform-style: preserve-3d`, `backface-visibility: hidden`, with a 3D transform
@@ -65,31 +77,21 @@ On iOS, an element WebKit draws on its own layer (a composited layer) goes blank
 
 An element drawn over one of these, or a parent of one with a transform, `opacity` or `filter`, can be drawn on its own layer too. Safari Web Inspector's Layers tab shows each layer and why.
 
-The stack sets `data-stack-animating` on the two sliding screens. Under it, stop drawing those elements on their own layer:
-
-```css
-[data-stack-animating] .carousel {
-  overflow-x: hidden;
-  will-change: auto;
-}
-```
-
 A scroller set to `hidden` keeps its `scrollLeft`: nothing moves.
 
 Any of these set from JavaScript as an inline style cannot be turned off this way. Do not set them inline on elements inside a screen.
 
 ## Long lists
 
-Showing a hidden screen again lays it out again. For a screen with a very long list, that can delay the first frame of a back. Let the browser skip off-screen rows:
+A screen with a very long list can be a beat late to start a back. If so, add these two lines to the CSS of the list's rows. The browser then skips drawing rows outside the screen.
 
 ```css
 .feed-item {
+  /* your row's class */
   content-visibility: auto;
-  contain-intrinsic-size: auto 120px; /* about one row's height */
+  contain-intrinsic-size: auto 120px; /* height of a skipped row: about one row's height */
 }
 ```
-
-On a 1,000-row list at 6× CPU slowdown this took the first frame of a back from 485ms to 123ms.
 
 ## Element ids
 

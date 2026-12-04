@@ -28,7 +28,7 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="en">
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -45,7 +45,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
 }
 
 export const meta: Route.MetaFunction = () => [
-  { title: "커뮤니티 · React Router SSR" },
+  { title: "Community · React Router SSR" },
 ];
 
 export default function App() {
@@ -62,8 +62,8 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const message = "앱 오류";
-  let details = "알 수 없는 오류가 났어요.";
+  const message = "App error";
+  let details = "An unknown error occurred.";
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
@@ -77,7 +77,7 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     <main className="pt-16 p-4 container mx-auto">
       <h1>{message}</h1>
       <p>{details}</p>
-      <Link to="/">홈으로</Link>
+      <Link to="/">Go home</Link>
       {stack && (
         <pre className="w-full p-4 overflow-x-auto">
           <code>{stack}</code>

@@ -1,6 +1,6 @@
 # API
 
-## `<Stack>`
+## `<Stack>` {#stack}
 
 ```ts
 import { Stack } from "route-stack/react-router"; // React Router
@@ -9,19 +9,92 @@ import { Stack } from "route-stack/next"; // Next.js App Router
 import { Stack } from "route-stack"; // any other router: pass `path`
 ```
 
-| Prop                   | Type                                                   | Default                      |                                                                                                                         |
-| ---------------------- | ------------------------------------------------------ | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `children`             | `ReactNode`                                            | —                            | What the router renders                                                                                                 |
-| `animate`              | `Animate`                                              | `defaultAnimate`             | The transition for each screen change. [Transitions](/guide/transitions)                                                |
-| `swipe`                | `SwipeMode \| (from: string, to: string) => SwipeMode` | `"edge"`, `false` on Android | Where a swipe back can start: the edge, anywhere, or nowhere; per back with a function. [Swipe Back](/guide/swipe-back) |
-| `sameScreen`           | `SameScreen`                                           | `defaultSameScreen`          | Whether a push or replace stays on the screen shown. [Screens & History](/how-it-works/screens-and-history)             |
-| `enableProgressCssVar` | `boolean`                                              | `false`                      | Writes `--route-stack-progress` during slides. [Progress](/guide/progress)                                              |
-| `path`                 | `string`                                               | —                            | Core `Stack` only: the rendered path with query. Adapters fill it                                                       |
-| `view`                 | `() => View`                                           | `() => "current"`            | Core `Stack` only. [Writing an Adapter](/advanced/writing-an-adapter)                                                   |
+| Prop                   | Type                                                     | Default                      |
+| ---------------------- | -------------------------------------------------------- | ---------------------------- |
+| `children`             | `ReactNode`                                              | —                            |
+| `animate`              | `Animate`                                                | `defaultAnimate`             |
+| `swipe`                | `SwipeMode \| ((from: string, to: string) => SwipeMode)` | `"edge"`, `false` on Android |
+| `sameScreen`           | `SameScreen`                                             | `defaultSameScreen`          |
+| `enableProgressCssVar` | `boolean`                                                | `false`                      |
+| `path`                 | `string`                                                 | —                            |
+| `view`                 | `() => View`                                             | `() => "current"`            |
 
-One `<Stack>` per document.
+One `<Stack>` per document. The adapter `Stack`s (`route-stack/react-router`, `/tanstack-router`, `/next`) take every prop except `path` and `view`. They fill them from the router.
 
-## Presets
+### `children`
+
+What the router renders. Everything in it is the screen.
+
+```tsx
+<Stack>
+  <Outlet />
+</Stack>
+```
+
+### `animate`
+
+The transition for each screen change, or `false` for none. **Defaults to `defaultAnimate`.** See [Transitions](/guide/transitions).
+
+```tsx
+<Stack animate={(from, to) => (to.startsWith("/sheet") ? false : ios)}>
+```
+
+### `swipe`
+
+Where a swipe back can start. **Defaults to `"edge"` on iOS and `false` on Android.**
+
+```tsx
+<Stack swipe="full">
+```
+
+Values:
+
+- `"edge"`: a swipe starts at the left edge of the shown screen.
+- `"full"`: a swipe starts anywhere on the shown screen. On an element that handles the drag itself, such as a `<textarea>` or a horizontal scroller, a swipe does not start. See [Swipe exceptions](/guide/swipe-back#what-the-page-keeps).
+- `false`: no swipe. Touches go to the page.
+- A function: decides for each back. `from` is the path shown, `to` is the path
+  a swipe would go back to. It returns one of the values above.
+
+```tsx
+<Stack swipe={(from) => (from.startsWith("/checkout") ? false : "full")}>
+```
+
+::: info Good to know
+- A back for which `animate` returns `false` has no swipe.
+- Decide by path only. State inside a page does not make the stack call the function again.
+- On Android, `"edge"` works only with button navigation. See [Android](/guide/swipe-back#android).
+:::
+
+### `sameScreen`
+
+Whether a push or replace stays on the screen shown. **Defaults to `defaultSameScreen`.** See [Changing the rule with sameScreen](/guide/screens#same-screen).
+
+- `from` and `to` are URLs as the address bar has them, without the origin. They hold the pathname, query and `#fragment`, a base path included.
+- A traverse to an entry not seen before is asked as a push.
+- The stack also calls it with the path it renders, as a push and as a replace. That path has no `#fragment` nor base path.
+- When it returns `false` for a replace, the new screen slides in with the `replace` direction. The built-in transitions play it as a push, and the replaced screen is dropped.
+
+### `enableProgressCssVar`
+
+Writes `--route-stack-progress` on `<html>` during slides. **Defaults to `false`.** See [Progress CSS Variable](/guide/progress).
+
+### `path`
+
+The rendered path with its query. Core `Stack` only. The adapters fill it. See [Writing an Adapter](/advanced/writing-an-adapter#path).
+
+```tsx
+<Stack path={location.pathname + location.search}>
+```
+
+### `view`
+
+What this render is for the current history entry. Core `Stack` only. **Defaults to `() => "current"`.** See [Writing an Adapter](/advanced/writing-an-adapter#view).
+
+```tsx
+<Stack path={renderedPath} view={() => (router.isLoading ? "stale" : "current")}>
+```
+
+## Presets {#presets}
 
 ```ts
 import { ios, android, material, defaultAnimate, onAndroid } from "route-stack";
@@ -35,25 +108,32 @@ import { ios, android, material, defaultAnimate, onAndroid } from "route-stack";
 | `defaultAnimate` | `Animate`: `android` on Android, `ios` elsewhere                  |
 | `onAndroid()`    | `boolean`: the page runs on Android                               |
 
-## Screens
+## `defaultSameScreen` {#screens}
+
+The default `sameScreen` rule:
 
 ```ts
 import { defaultSameScreen } from "route-stack";
 ```
 
-| Export              |                                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
-| `defaultSameScreen` | `SameScreen`: a push to the same pathname and query (only the `#fragment` changed), a replace to the same pathname |
+A push stays on the screen when only the `#fragment` changes, and a replace stays when the pathname is the same.
 
-## Next.js
+## `onRouterTransitionStart` {#next-js}
+
+Next.js's `instrumentation-client.ts` hook. It tells the stack the kind of each navigation before Next renders it.
 
 ```ts
-import { onRouterTransitionStart } from "route-stack/next";
+// instrumentation-client.ts
+export { onRouterTransitionStart } from "route-stack/next";
 ```
 
-Re-export it from `instrumentation-client.ts`. [Routers](/guide/routers#next-js-app-router)
+```ts
+function onRouterTransitionStart(url: string, type: NavigationType): void;
+```
 
-## Types
+Re-export it; do not call it yourself. See [Routers](/guide/routers#next-js-app-router).
+
+## Types {#types}
 
 ```ts
 type Direction = "push" | "back" | "replace";
@@ -75,6 +155,7 @@ interface Transition {
   back?: Pick<Transition, "enter" | "leave" | "shade">;
 }
 
+// the second argument of onRouterTransitionStart
 type NavigationType = "push" | "replace" | "traverse";
 
 type SwipeMode = "edge" | "full" | false;
@@ -93,6 +174,7 @@ type View =
   | { ahead: "push" | "replace"; url: string };
 
 interface StackProps {
+  // core Stack only: the adapter Stacks take Omit<StackProps, "path"> and fill it
   path: string;
   animate?: Animate;
   swipe?: SwipeMode | ((from: string, to: string) => SwipeMode);
@@ -101,6 +183,7 @@ interface StackProps {
   children: ReactNode;
 }
 
+// core Stack only
 interface AdapterProps {
   view?: () => View;
 }

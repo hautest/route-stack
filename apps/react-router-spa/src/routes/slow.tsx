@@ -10,7 +10,7 @@ export function Component() {
   const { message } = useLoaderData<typeof loader>();
   return (
     <div className="page">
-      <Header title="느린 페이지" />
+      <Header title="Slow page" />
       <div className="content">{message}</div>
     </div>
   );

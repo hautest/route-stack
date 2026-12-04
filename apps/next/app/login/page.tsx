@@ -6,7 +6,7 @@ import { LoginForm } from "./login-form";
 export default function Login() {
   return (
     <div className="page">
-      <Header title="로그인" />
+      <Header title="Log in" />
       <Suspense>
         <LoginForm />
       </Suspense>

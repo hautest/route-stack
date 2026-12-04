@@ -41,10 +41,10 @@ function ItemLayout() {
 function ItemError() {
   return (
     <div className="page">
-      <Header title="오류" />
+      <Header title="Error" />
       <div className="error">
-        <p>글을 불러오지 못했어요.</p>
-        <Link to="/">홈으로</Link>
+        <p>Couldn't load the post.</p>
+        <Link to="/">Go home</Link>
       </div>
     </div>
   );
@@ -54,10 +54,10 @@ function ItemNotFound() {
   const { id } = Route.useParams();
   return (
     <div className="page">
-      <Header title="글 없음" />
+      <Header title="No post" />
       <div className="error">
-        <p>글 {id}을 찾을 수 없어요.</p>
-        <Link to="/">홈으로</Link>
+        <p>Post {id} not found.</p>
+        <Link to="/">Go home</Link>
       </div>
     </div>
   );

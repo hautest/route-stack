@@ -6,8 +6,8 @@ import Link from "next/link";
 export default function ItemError() {
   return (
     <div className="error">
-      <p>글을 불러오지 못했어요.</p>
-      <Link href="/">홈으로</Link>
+      <p>Couldn't load the post.</p>
+      <Link href="/">Go home</Link>
     </div>
   );
 }

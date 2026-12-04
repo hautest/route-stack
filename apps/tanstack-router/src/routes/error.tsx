@@ -5,15 +5,15 @@ export const Route = createFileRoute("/error")({
   component: ErrorPage,
   errorComponent: ({ error }) => (
     <div className="page">
-      <Header title="오류" />
+      <Header title="Error" />
       <div className="error">
         <p>{errorMessage(error)}</p>
-        <Link to="/">홈으로</Link>
+        <Link to="/">Go home</Link>
       </div>
     </div>
   ),
 });
 
 function ErrorPage(): never {
-  throw new Error("/error 렌더 중 오류");
+  throw new Error("Render error in /error");
 }

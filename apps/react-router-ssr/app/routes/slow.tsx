@@ -9,7 +9,7 @@ export async function loader() {
 export default function Slow({ loaderData }: Route.ComponentProps) {
   return (
     <div className="page">
-      <Header title="느린 페이지" />
+      <Header title="Slow page" />
       <div className="content">{loaderData.message}</div>
     </div>
   );

@@ -1,6 +1,6 @@
 # Progress CSS Variable
 
-Something outside the stack — a shared header — can follow a slide: the stack writes how far the slide has come into a CSS variable.
+Something outside the stack, such as a shared header, can follow a slide. The stack writes how far the slide has come into a CSS variable.
 
 ```tsx
 <Stack enableProgressCssVar>
@@ -16,11 +16,11 @@ Something outside the stack — a shared header — can follow a slide: the stac
 
 ## The value
 
-`--route-stack-progress` is set on `<html>` during a slide and removed at rest. It is not set for the change of screens after a back the browser drew itself (Safari's edge swipe): nothing moves there.
+`--route-stack-progress` is set on `<html>` during a slide and removed at rest. It is not set for the change of screens after a back the browser drew itself ([Back gestures the browser draws](./swipe-back#browser-drawn-back)). Nothing moves there.
 
 - It is how far the screen the router currently renders has come in, from `0` to `1`.
 - On push it rises from 0 to 1.
-- During a swipe back it falls from 1 as the finger moves. When the back commits it switches to the screen arriving and rises again — at the same moment the router renders that screen's header content.
+- During a swipe back it falls from 1 as the finger moves. When the back commits it switches to the screen arriving and rises again, at the same moment the router renders that screen's header content.
 
 ## Cost
 

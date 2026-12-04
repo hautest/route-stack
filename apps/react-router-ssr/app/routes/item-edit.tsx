@@ -16,7 +16,7 @@ export async function action({ params, request }: Route.ActionArgs) {
 }
 
 export const meta: Route.MetaFunction = ({ matches }) => [
-  { title: `수정: ${matches[1].loaderData.title}` },
+  { title: `Edit: ${matches[1].loaderData.title}` },
 ];
 
 export default function ItemEdit() {
@@ -35,7 +35,7 @@ export default function ItemEdit() {
 
   useEffect(() => {
     if (blocker.state !== "blocked") return;
-    confirm("저장하지 않고 나갈까요?").then((ok) =>
+    confirm("Leave without saving?").then((ok) =>
       ok ? blocker.proceed() : blocker.reset(),
     );
   }, [blocker, confirm]);
@@ -44,10 +44,10 @@ export default function ItemEdit() {
     <Form
       method="post"
       className="content stack"
-      onSubmit={() => toast("저장했어요")}
+      onSubmit={() => toast("Saved")}
     >
       <label className="stack">
-        제목
+        Title
         <input
           className="field"
           name="title"
@@ -56,7 +56,7 @@ export default function ItemEdit() {
         />
       </label>
       <label className="stack">
-        본문
+        Content
         <textarea
           className="field"
           name="body"
@@ -65,7 +65,7 @@ export default function ItemEdit() {
         />
       </label>
       <button className="button" type="submit">
-        저장
+        Save
       </button>
     </Form>
   );

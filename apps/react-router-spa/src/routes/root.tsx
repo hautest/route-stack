@@ -23,7 +23,7 @@ export function Component() {
 }
 
 export function HydrateFallback() {
-  return <div className="loading">불러오는 중…</div>;
+  return <div className="loading">Loading…</div>;
 }
 
 // Errors no route handles itself (e.g. /crash) end up here and replace the whole app.
@@ -33,12 +33,12 @@ export function ErrorBoundary() {
     ? `${error.status} ${error.statusText}`
     : error instanceof Error
       ? error.message
-      : "알 수 없는 오류";
+      : "Unknown error";
   return (
     <main className="error">
-      <h1>앱 오류</h1>
+      <h1>App error</h1>
       <p>{message}</p>
-      <Link to="/">홈으로</Link>
+      <Link to="/">Go home</Link>
     </main>
   );
 }

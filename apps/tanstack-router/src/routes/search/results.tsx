@@ -32,7 +32,7 @@ function SearchResults() {
 
   return (
     <div className="page">
-      <Header title={`"${q}" 검색 결과`} />
+      <Header title={`Results for "${q}"`} />
       <div className="content">
         <form
           onSubmit={(e) => {
@@ -57,7 +57,7 @@ function SearchResults() {
           replace
           className={sort === "new" ? "on" : undefined}
         >
-          최신순
+          Newest
         </Link>
         <Link
           to="/search/results"
@@ -65,7 +65,7 @@ function SearchResults() {
           replace
           className={sort === "popular" ? "on" : undefined}
         >
-          인기순
+          Popular
         </Link>
       </nav>
       <Results key={q} results={results} />
@@ -75,8 +75,7 @@ function SearchResults() {
 
 function Results({ results }: { results: Item[] }) {
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
-  if (results.length === 0)
-    return <p className="loading">검색 결과가 없어요.</p>;
+  if (results.length === 0) return <p className="loading">No results.</p>;
   return (
     <ul className="list">
       {results.map((item) => (
@@ -89,7 +88,7 @@ function Results({ results }: { results: Item[] }) {
             aria-expanded={expanded.has(item.id)}
             onClick={() => setExpanded((prev) => new Set(prev).add(item.id))}
           >
-            미리보기
+            Preview
           </button>
           {expanded.has(item.id) && <p className="muted">{item.body[0]}</p>}
         </li>

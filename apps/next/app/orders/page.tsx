@@ -18,11 +18,11 @@ export default async function Orders({ searchParams }: PageProps<"/orders">) {
   }
   return (
     <div className="page">
-      <Header title="주문 내역" />
+      <Header title="Order history" />
       <ul className="list">
         {result.orders.map((order) => (
           <li key={order.id}>
-            {order.id} · {order.name} · {order.price.toLocaleString()}원
+            {order.id} · {order.name} · ₩{order.price.toLocaleString()}
           </li>
         ))}
       </ul>

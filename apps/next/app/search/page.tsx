@@ -5,7 +5,7 @@ import { SearchForm } from "./search-form";
 export default function Search() {
   return (
     <div className="page">
-      <Header title="탐색" back={false} />
+      <Header title="Explore" back={false} />
       <Suspense>
         <SearchForm />
       </Suspense>

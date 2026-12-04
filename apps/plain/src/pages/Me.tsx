@@ -3,9 +3,9 @@ import { Header } from "../Header";
 export function Me() {
   return (
     <div className="page">
-      <Header title="마이" back={false} />
+      <Header title="Me" back={false} />
       <div className="content">
-        <p>이 앱에는 로그인이 없어요.</p>
+        <p>This app has no login.</p>
       </div>
     </div>
   );

@@ -24,7 +24,7 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "커뮤니티 · TanStack Start",
+        title: "Community · TanStack Start",
       },
     ],
     links: [
@@ -43,7 +43,7 @@ export const Route = createRootRoute({
 
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ko">
+    <html lang="en">
       <head>
         <HeadContent />
       </head>
@@ -82,9 +82,9 @@ function RootComponent() {
 function RootError({ error }: ErrorComponentProps) {
   return (
     <main className="error">
-      <h1>앱 오류</h1>
-      <p>{error instanceof Error ? error.message : "알 수 없는 오류"}</p>
-      <Link to="/">홈으로</Link>
+      <h1>App error</h1>
+      <p>{error instanceof Error ? error.message : "Unknown error"}</p>
+      <Link to="/">Go home</Link>
     </main>
   );
 }
@@ -92,10 +92,10 @@ function RootError({ error }: ErrorComponentProps) {
 function NotFound() {
   return (
     <div className="page">
-      <Header title="없는 페이지" />
+      <Header title="Not found" />
       <div className="error">
-        <p>페이지를 찾을 수 없어요.</p>
-        <Link to="/">홈으로</Link>
+        <p>Page not found.</p>
+        <Link to="/">Go home</Link>
       </div>
     </div>
   );

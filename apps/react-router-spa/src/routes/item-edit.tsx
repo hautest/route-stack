@@ -35,7 +35,7 @@ export function Component() {
 
   useEffect(() => {
     if (blocker.state !== "blocked") return;
-    confirm("저장하지 않고 나갈까요?").then((ok) =>
+    confirm("Leave without saving?").then((ok) =>
       ok ? blocker.proceed() : blocker.reset(),
     );
   }, [blocker, confirm]);
@@ -44,11 +44,11 @@ export function Component() {
     <Form
       method="post"
       className="content stack"
-      onSubmit={() => toast("저장했어요")}
+      onSubmit={() => toast("Saved")}
     >
-      <title>{`수정: ${item.title}`}</title>
+      <title>{`Edit: ${item.title}`}</title>
       <label className="stack">
-        제목
+        Title
         <input
           className="field"
           name="title"
@@ -57,7 +57,7 @@ export function Component() {
         />
       </label>
       <label className="stack">
-        본문
+        Content
         <textarea
           className="field"
           name="body"
@@ -66,7 +66,7 @@ export function Component() {
         />
       </label>
       <button className="button" type="submit">
-        저장
+        Save
       </button>
     </Form>
   );

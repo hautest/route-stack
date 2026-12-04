@@ -23,7 +23,7 @@ export function SearchResults({ q, sort }: { q: string; sort: string | null }) {
 
   return (
     <div className="page">
-      <Header title={`"${q}" 검색 결과`} />
+      <Header title={`Results for "${q}"`} />
       <div className="content">
         <form
           onSubmit={(e) => {
@@ -46,20 +46,20 @@ export function SearchResults({ q, sort }: { q: string; sort: string | null }) {
           replace
           aria-current={(sort ?? "new") === "new"}
         >
-          최신순
+          Newest
         </Link>
         <Link
           href={`${base}&sort=popular`}
           replace
           aria-current={sort === "popular"}
         >
-          인기순
+          Popular
         </Link>
       </nav>
       {results === null ? (
-        <p className="loading">검색 중…</p>
+        <p className="loading">Searching…</p>
       ) : results.length === 0 ? (
-        <p className="loading">검색 결과가 없어요.</p>
+        <p className="loading">No results.</p>
       ) : (
         <ul className="list">
           {results.map((item) => (
@@ -72,7 +72,7 @@ export function SearchResults({ q, sort }: { q: string; sort: string | null }) {
                   setExpanded((prev) => new Set(prev).add(item.id))
                 }
               >
-                미리보기
+                Preview
               </button>
               {expanded.has(item.id) && <p className="muted">{item.body[0]}</p>}
             </li>
