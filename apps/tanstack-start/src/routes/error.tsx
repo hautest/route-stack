@@ -11,16 +11,18 @@ export const Route = createFileRoute("/error")({
 });
 
 function ErrorPage(): never {
-  throw new Error("/error 렌더 중 오류");
+  throw new Error("Render error in /error");
 }
 
 function RouteError({ error }: ErrorComponentProps) {
   return (
     <div className="page">
-      <Header title="오류" />
+      <Header title="Error" />
       <div className="error">
-        <p>{error instanceof Error ? error.message : "오류가 났어요."}</p>
-        <Link to="/">홈으로</Link>
+        <p>
+          {error instanceof Error ? error.message : "Something went wrong."}
+        </p>
+        <Link to="/">Go home</Link>
       </div>
     </div>
   );

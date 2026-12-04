@@ -4,7 +4,7 @@ route-stack is built for web apps shown in a native app's WebView. The web side 
 
 ## iOS: turn off WebKit's swipe
 
-`WKWebView` has its own back swipe, which navigates the WebView's history with snapshots. Turn it off, so the stack's swipe is the only one.
+`WKWebView` has its own back swipe, which navigates the WebView's history with snapshots. It is off by default. Keep it off, so the stack's swipe is the only one.
 
 ::: code-group
 

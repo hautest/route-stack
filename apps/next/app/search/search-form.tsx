@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
-const POPULAR = ["리액트", "라우터", "스택"];
+const POPULAR = ["React", "Router", "Stack"];
 
 export function SearchForm() {
   const router = useRouter();
@@ -19,7 +19,7 @@ export function SearchForm() {
           className="field"
           type="search"
           name="q"
-          placeholder="검색어를 입력하세요"
+          placeholder="Search"
           autoFocus
           value={text}
           onChange={(e) => {
@@ -33,7 +33,7 @@ export function SearchForm() {
         />
       </Form>
       <div>
-        <p className="muted">인기 검색어</p>
+        <p className="muted">Popular searches</p>
         <div className="row">
           {POPULAR.map((q) => (
             <Link

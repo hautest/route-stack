@@ -34,19 +34,19 @@ export const Route = createFileRoute("/items/$id")({
   component: ItemLayout,
   errorComponent: ({ error }) => (
     <div className="page">
-      <Header title="오류" />
+      <Header title="Error" />
       <div className="error">
         <p>{errorMessage(error)}</p>
-        <Link to="/">홈으로</Link>
+        <Link to="/">Go home</Link>
       </div>
     </div>
   ),
   notFoundComponent: () => (
     <div className="page">
-      <Header title="글 없음" />
+      <Header title="No post" />
       <div className="error">
-        <p>글을 찾을 수 없어요.</p>
-        <Link to="/">홈으로</Link>
+        <p>Post not found.</p>
+        <Link to="/">Go home</Link>
       </div>
     </div>
   ),

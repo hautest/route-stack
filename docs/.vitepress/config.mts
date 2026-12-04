@@ -16,6 +16,7 @@ const sidebar = (
     items: [
       { text: t.introduction, link: `${prefix}/guide/introduction` },
       { text: t.gettingStarted, link: `${prefix}/guide/getting-started` },
+      { text: t.screens, link: `${prefix}/guide/screens` },
       { text: t.routers, link: `${prefix}/guide/routers` },
       { text: t.transitions, link: `${prefix}/guide/transitions` },
       { text: t.swipeBack, link: `${prefix}/guide/swipe-back` },
@@ -25,23 +26,19 @@ const sidebar = (
     ],
   },
   {
-    text: t.howItWorks,
-    items: [
-      { text: t.overview, link: `${prefix}/how-it-works/overview` },
-      { text: t.screens, link: `${prefix}/how-it-works/screens-and-history` },
-      { text: t.designNotes, link: `${prefix}/how-it-works/design-notes` },
-    ],
-  },
-  {
-    text: t.advanced,
-    items: [{ text: t.adapter, link: `${prefix}/advanced/writing-an-adapter` }],
-  },
-  {
     text: t.reference,
     items: [
       { text: t.api, link: `${prefix}/reference/api` },
       { text: t.limitations, link: `${prefix}/reference/limitations` },
       { text: t.troubleshooting, link: `${prefix}/reference/troubleshooting` },
+    ],
+  },
+  {
+    text: t.howItWorks,
+    items: [
+      { text: t.overview, link: `${prefix}/how-it-works/overview` },
+      { text: t.adapter, link: `${prefix}/advanced/writing-an-adapter` },
+      { text: t.designNotes, link: `${prefix}/how-it-works/design-notes` },
     ],
   },
 ];
@@ -58,9 +55,8 @@ const en = {
   webview: "In a WebView",
   howItWorks: "How It Works",
   overview: "Overview",
-  screens: "Screens & History",
+  screens: "Screens",
   designNotes: "Design Notes",
-  advanced: "Advanced",
   adapter: "Writing an Adapter",
   reference: "Reference",
   api: "API",
@@ -80,9 +76,8 @@ const ko = {
   webview: "웹뷰에서 쓰기",
   howItWorks: "동작 원리",
   overview: "개요",
-  screens: "Screen과 history",
+  screens: "Screen",
   designNotes: "설계 노트",
-  advanced: "심화",
   adapter: "어댑터 만들기",
   reference: "레퍼런스",
   api: "API",

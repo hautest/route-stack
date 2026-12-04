@@ -13,11 +13,17 @@ export function Stack(props: Omit<StackProps, "path">) {
 
 ## `path`
 
-The path **with its query** of what the router renders now — not of the URL. They differ while a router still renders the old page as it loads the next one. Pass the one being drawn: a screen must never receive another page's content.
+The path **with its query** of what the router renders now, such as `/products/12?tab=review`, not of the URL. They differ while a router still renders the old page as it loads the next one. Pass the one being drawn. A screen must never receive another page's content.
 
 ## `view()`
 
-What this render is for the current history entry. Only the router can tell. The stack calls it when it needs it, not once per render:
+`view()` tells the stack what this render is for the current history entry. Only the router can tell.
+
+A link changes the URL right away, but some routers keep drawing the old page until its data loads. If the stack switched on the URL alone, it would show the old page's content in the new screen. So these routers also tell whether this render is the new page or still the old one. Routers that draw the new page as soon as the URL changes don't need it.
+
+For example, pressing the browser's back button on a product page `/products/12` changes the URL to the product list `/products` at once, but React Router keeps drawing the product page until the list's loader finishes. Meanwhile the adapter passes `"stale"`, meaning "still the old page", and only after the list is drawn does it pass `"current"`, meaning "the new page". The stack switches once it gets `"current"`.
+
+The stack calls it when it needs it, not once per render:
 
 - while rendering, for `ahead`, and for `current` when the current entry's screen is hidden at another path: a `stale` render does not reuse that screen;
 - at the commit, for `current` or `stale`;
@@ -41,6 +47,20 @@ type View =
 | `{ ahead }` | The router renders a push or replace before writing history; `url`, where it goes as history will have it (absolute, or with the base path) | Asks `sameScreen` with the kind: new screen or same screen |
 
 Without `view`, every render is `"current"`. That is right for a router that writes history first and renders the new page at once.
+
+A router without an adapter can pass `view` to the core `Stack` directly:
+
+```tsx
+import { Stack } from "route-stack";
+
+// A router that keeps drawing the old page while loading (`router.isLoading` is a made-up name)
+<Stack
+  path={renderedPath}
+  view={() => (router.isLoading ? "stale" : "current")}
+>
+  {page}
+</Stack>;
+```
 
 ## Rules
 

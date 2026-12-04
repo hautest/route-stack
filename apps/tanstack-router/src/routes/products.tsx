@@ -18,11 +18,11 @@ function Products() {
   const { product } = Route.useLoaderData();
   return (
     <div className="page">
-      <Header title={product?.name ?? "상품 없음"} />
+      <Header title={product?.name ?? "No product"} />
       {product ? (
         <ProductView key={product.id} product={product} />
       ) : (
-        <p className="error">상품을 찾을 수 없어요.</p>
+        <p className="error">Product not found.</p>
       )}
     </div>
   );
@@ -33,7 +33,7 @@ function ProductView({ product }: { product: Product }) {
   return (
     <div className="content stack">
       <p>{product.description}</p>
-      <p>{(product.price * quantity).toLocaleString()}원</p>
+      <p>₩{(product.price * quantity).toLocaleString()}</p>
       <div className="row">
         <button
           className="like"
@@ -41,17 +41,17 @@ function ProductView({ product }: { product: Product }) {
         >
           −
         </button>
-        <span aria-label="수량">{quantity}</span>
+        <span aria-label="Quantity">{quantity}</span>
         <button className="like" onClick={() => setQuantity((q) => q + 1)}>
           +
         </button>
       </div>
-      <h3>다른 상품</h3>
+      <h3>Other products</h3>
       <ul>
         {[product.id + 1, product.id + 2].map((id) => (
           <li key={id}>
             <Link to="/products" search={{ id }}>
-              상품 {id}
+              Product {id}
             </Link>
           </li>
         ))}

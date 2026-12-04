@@ -20,20 +20,20 @@ function Me() {
   const navigate = useNavigate();
   return (
     <div className="page">
-      <Header title="마이" back={false} />
+      <Header title="Me" back={false} />
       <div className="content stack">
-        <p>user0 님, 안녕하세요.</p>
-        <Link to="/orders">주문 내역</Link>
-        <Link to="/settings">설정</Link>
+        <p>Hi, user0.</p>
+        <Link to="/orders">Order history</Link>
+        <Link to="/settings">Settings</Link>
         <button
           className="button secondary"
           onClick={async () => {
             await logout();
-            toast("로그아웃했어요");
+            toast("Logged out");
             await navigate({ to: "/", replace: true });
           }}
         >
-          로그아웃
+          Log out
         </button>
       </div>
     </div>

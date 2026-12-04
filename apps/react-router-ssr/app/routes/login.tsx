@@ -18,17 +18,17 @@ export default function Login() {
   const toast = useToast();
   return (
     <div className="page">
-      <Header title="로그인" />
+      <Header title="Log in" />
       <Form
         method="post"
         className="content stack"
-        onSubmit={() => toast("로그인했어요")}
+        onSubmit={() => toast("Logged in")}
       >
-        <p>로그인하면 마이, 주문, 설정을 볼 수 있어요.</p>
+        <p>Log in to see Me, Orders, and Settings.</p>
         <button className="button" type="submit">
-          로그인
+          Log in
         </button>
-        <Link to="/about">서비스 소개</Link>
+        <Link to="/about">About this app</Link>
       </Form>
     </div>
   );

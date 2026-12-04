@@ -6,11 +6,11 @@ import { LogoutButton } from "./logout-button";
 export default function Me() {
   return (
     <div className="page">
-      <Header title="마이" back={false} />
+      <Header title="Me" back={false} />
       <div className="content stack">
-        <p>user0 님, 안녕하세요.</p>
-        <Link href="/orders">주문 내역</Link>
-        <Link href="/settings">설정</Link>
+        <p>Hi, user0.</p>
+        <Link href="/orders">Order history</Link>
+        <Link href="/settings">Settings</Link>
         <LogoutButton />
       </div>
     </div>

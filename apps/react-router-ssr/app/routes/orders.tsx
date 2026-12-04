@@ -13,8 +13,8 @@ export default function Orders({ loaderData }: Route.ComponentProps) {
   const location = useLocation();
   return (
     <div className="page">
-      <Header title="주문 내역" />
-      <Suspense fallback={<p className="loading">주문 내역을 불러오는 중…</p>}>
+      <Header title="Order history" />
+      <Suspense fallback={<p className="loading">Loading orders…</p>}>
         <Await resolve={loaderData.orders}>
           {(result) =>
             result.status === "unauthorized" ? (
@@ -26,7 +26,7 @@ export default function Orders({ loaderData }: Route.ComponentProps) {
               <ul className="list">
                 {result.orders.map((order) => (
                   <li key={order.id}>
-                    {order.id} · {order.name} · {order.price.toLocaleString()}원
+                    {order.id} · {order.name} · ₩{order.price.toLocaleString()}
                   </li>
                 ))}
               </ul>

@@ -54,10 +54,10 @@ export function Home({
 
   return (
     <div className="page">
-      <Header title="홈" back={false} />
+      <Header title="Home" back={false} />
       <nav className="chips">
         <Link className="chip" href="/" aria-current={!category}>
-          전체
+          All
         </Link>
         {CATEGORIES.map((c) => (
           <Link
@@ -71,15 +71,15 @@ export function Home({
         ))}
       </nav>
       <nav className="quick">
-        <Link href="/about">소개</Link>
-        <Link href="/products?id=1">상품</Link>
-        <Link href="/lab">실험실</Link>
-        <a href="/about">소개(문서 이동)</a>
-        <a href="https://example.com">외부 링크</a>
+        <Link href="/about">About</Link>
+        <Link href="/products?id=1">Product</Link>
+        <Link href="/lab">Lab</Link>
+        <a href="/about">About (full page load)</a>
+        <a href="https://example.com">External link</a>
       </nav>
       {newCount > 0 && (
         <div className="banner" role="status">
-          새 글 {newCount}개
+          {newCount} new posts
           <button
             className="like"
             onClick={() => {
@@ -87,7 +87,7 @@ export function Home({
               setNewCount(0);
             }}
           >
-            확인
+            OK
           </button>
         </div>
       )}
@@ -118,7 +118,7 @@ export function Home({
         onClick={loadMore}
         disabled={loading}
       >
-        {loading ? "불러오는 중…" : "더 보기"}
+        {loading ? "Loading…" : "Load more"}
       </button>
     </div>
   );

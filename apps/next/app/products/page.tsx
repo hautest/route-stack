@@ -8,11 +8,11 @@ export default async function Products({
   const product = await getProduct(Number((await searchParams).id));
   return (
     <div className="page">
-      <Header title={product?.name ?? "상품 없음"} />
+      <Header title={product?.name ?? "No product"} />
       {product ? (
         <ProductView key={product.id} product={product} />
       ) : (
-        <p className="error">상품을 찾을 수 없어요.</p>
+        <p className="error">Product not found.</p>
       )}
     </div>
   );

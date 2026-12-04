@@ -24,7 +24,7 @@ export function Header({
       {back && (
         <button
           className="back"
-          aria-label="뒤로 가기"
+          aria-label="Go back"
           onClick={() => router.back()}
         >
           ‹
@@ -36,9 +36,9 @@ export function Header({
 }
 
 const TABS = [
-  { href: "/", label: "홈" },
-  { href: "/search", label: "탐색" },
-  { href: "/me", label: "마이" },
+  { href: "/", label: "Home" },
+  { href: "/search", label: "Explore" },
+  { href: "/me", label: "Me" },
 ];
 
 // The pathname is runtime data on dynamic routes; the prerendered shell shows the bar without a current tab.

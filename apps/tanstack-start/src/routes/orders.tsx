@@ -21,8 +21,8 @@ export const Route = createFileRoute("/orders")({
 function OrdersPending() {
   return (
     <div className="page">
-      <Header title="주문 내역" />
-      <p className="loading">주문 내역을 불러오는 중…</p>
+      <Header title="Order history" />
+      <p className="loading">Loading orders…</p>
     </div>
   );
 }
@@ -31,11 +31,11 @@ function Orders() {
   const orders = Route.useLoaderData();
   return (
     <div className="page">
-      <Header title="주문 내역" />
+      <Header title="Order history" />
       <ul className="list">
         {orders.map((order) => (
           <li key={order.id}>
-            {order.id} · {order.name} · {order.price.toLocaleString()}원
+            {order.id} · {order.name} · ₩{order.price.toLocaleString()}
           </li>
         ))}
       </ul>

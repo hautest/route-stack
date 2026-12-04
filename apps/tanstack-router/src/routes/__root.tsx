@@ -18,22 +18,22 @@ import {
 import "../styles.css";
 
 export const Route = createRootRoute({
-  head: () => ({ meta: [{ title: "커뮤니티 · TanStack Router" }] }),
+  head: () => ({ meta: [{ title: "Community · TanStack Router" }] }),
   component: RootComponent,
   // Errors no route handles itself (e.g. /crash) end up here and replace the whole app.
   errorComponent: ({ error }) => (
     <main className="error">
-      <h1>앱 오류</h1>
+      <h1>App error</h1>
       <p>{errorMessage(error)}</p>
-      <a href="/">홈으로</a>
+      <a href="/">Go home</a>
     </main>
   ),
   notFoundComponent: () => (
     <div className="page">
-      <Header title="없는 페이지" />
+      <Header title="Not found" />
       <div className="error">
-        <p>페이지를 찾을 수 없어요.</p>
-        <Link to="/">홈으로</Link>
+        <p>Page not found.</p>
+        <Link to="/">Go home</Link>
       </div>
     </div>
   ),

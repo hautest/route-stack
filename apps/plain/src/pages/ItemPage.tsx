@@ -22,7 +22,7 @@ export function ItemPage({ id, tab }: { id: number; tab: string | null }) {
           message:
             error instanceof NotFoundError
               ? error.message
-              : "글을 불러오지 못했어요.",
+              : "Couldn't load the post.",
         }),
     );
     return () => {
@@ -34,17 +34,17 @@ export function ItemPage({ id, tab }: { id: number; tab: string | null }) {
     return (
       <div className="page">
         <Header title="" />
-        <p className="loading">불러오는 중…</p>
+        <p className="loading">Loading…</p>
       </div>
     );
   }
   if (state.status === "error") {
     return (
       <div className="page">
-        <Header title="글 없음" />
+        <Header title="No post" />
         <div className="error">
           <p>{state.message}</p>
-          <Link href="/">홈으로</Link>
+          <Link href="/">Go home</Link>
         </div>
       </div>
     );
@@ -77,10 +77,10 @@ function ItemView({ item, tab }: { item: ItemDetail; tab: "body" | "info" }) {
       <Header title={item.title} />
       <nav className="tabs">
         <Link href={`/items/${item.id}`} aria-current={tab === "body"}>
-          본문
+          Content
         </Link>
         <Link href={`/items/${item.id}?tab=info`} aria-current={tab === "info"}>
-          정보
+          Info
         </Link>
       </nav>
       <div className="content">
@@ -99,15 +99,15 @@ function ItemView({ item, tab }: { item: ItemDetail; tab: "body" | "info" }) {
           </>
         ) : (
           <dl>
-            <dt>작성자</dt>
+            <dt>Author</dt>
             <dd>{item.author}</dd>
-            <dt>카테고리</dt>
+            <dt>Category</dt>
             <dd>{item.category}</dd>
-            <dt>좋아요</dt>
+            <dt>Likes</dt>
             <dd>{item.likes}</dd>
           </dl>
         )}
-        <p className="muted">조회수 {views ?? "-"}</p>
+        <p className="muted">Views {views ?? "-"}</p>
         <div className="row">
           <button
             type="button"
@@ -115,10 +115,10 @@ function ItemView({ item, tab }: { item: ItemDetail; tab: "body" | "info" }) {
               document.getElementById("comments")?.scrollIntoView()
             }
           >
-            댓글 보기 ↓
+            Go to comments ↓
           </button>
         </div>
-        <h3>관련 글</h3>
+        <h3>Related posts</h3>
         <ul>
           {item.related.map((r) => (
             <li key={r.id}>
@@ -127,7 +127,7 @@ function ItemView({ item, tab }: { item: ItemDetail; tab: "body" | "info" }) {
           ))}
         </ul>
         <section id="comments">
-          <h3>댓글 {item.comments.length}개</h3>
+          <h3>Comments ({item.comments.length})</h3>
           <ul>
             {comments.map((c) => (
               <li key={c}>{c}</li>
@@ -138,7 +138,7 @@ function ItemView({ item, tab }: { item: ItemDetail; tab: "body" | "info" }) {
               className="button secondary"
               onClick={() => setShowAll(true)}
             >
-              댓글 {item.comments.length - 2}개 더 보기
+              Show {item.comments.length - 2} more comments
             </button>
           )}
         </section>

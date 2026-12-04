@@ -28,7 +28,7 @@ function ItemDetailPage() {
     <>
       <nav className="tabs">
         <Link to="/items/$id" params={params} aria-current={tab !== "info"}>
-          본문
+          Content
         </Link>
         <Link
           to="/items/$id"
@@ -36,7 +36,7 @@ function ItemDetailPage() {
           search={{ tab: "info" }}
           aria-current={tab === "info"}
         >
-          정보
+          Info
         </Link>
       </nav>
       <div className="content">
@@ -55,15 +55,15 @@ function ItemDetailPage() {
           </>
         ) : (
           <dl>
-            <dt>작성자</dt>
+            <dt>Author</dt>
             <dd>{item.author}</dd>
-            <dt>카테고리</dt>
+            <dt>Category</dt>
             <dd>{item.category}</dd>
-            <dt>좋아요</dt>
+            <dt>Likes</dt>
             <dd>{item.likes}</dd>
           </dl>
         )}
-        <p className="muted">조회수 {views ?? "-"}</p>
+        <p className="muted">Views {views ?? "-"}</p>
         <div className="row">
           <button
             type="button"
@@ -71,13 +71,13 @@ function ItemDetailPage() {
               document.getElementById("comments")?.scrollIntoView()
             }
           >
-            댓글 보기 ↓
+            Go to comments ↓
           </button>
           <Link to="/items/$id/edit" params={params}>
-            수정
+            Edit
           </Link>
         </div>
-        <h3>관련 글</h3>
+        <h3>Related posts</h3>
         <ul>
           {item.related.map((r) => (
             <li key={r.id}>
@@ -88,7 +88,7 @@ function ItemDetailPage() {
           ))}
         </ul>
         <section id="comments">
-          <h3>댓글 {item.comments.length}개</h3>
+          <h3>Comments ({item.comments.length})</h3>
           <ul>
             {comments.map((c) => (
               <li key={c}>{c}</li>
@@ -99,7 +99,7 @@ function ItemDetailPage() {
               className="button secondary"
               onClick={() => setShowAll(true)}
             >
-              댓글 {item.comments.length - 2}개 더 보기
+              Show {item.comments.length - 2} more comments
             </button>
           )}
         </section>

@@ -26,8 +26,7 @@ export function Results({
   results: { id: number; title: string; summary: string }[];
 }) {
   const [expanded, setExpanded] = useState<ReadonlySet<number>>(new Set());
-  if (results.length === 0)
-    return <p className="loading">검색 결과가 없어요.</p>;
+  if (results.length === 0) return <p className="loading">No results.</p>;
   return (
     <ul className="list">
       {results.map((item) => (
@@ -38,7 +37,7 @@ export function Results({
             aria-expanded={expanded.has(item.id)}
             onClick={() => setExpanded((prev) => new Set(prev).add(item.id))}
           >
-            미리보기
+            Preview
           </button>
           {expanded.has(item.id) && <p className="muted">{item.summary}</p>}
         </li>

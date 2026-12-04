@@ -50,7 +50,7 @@ export function Feed({
     <>
       {newCount > 0 && (
         <div className="banner" role="status">
-          새 글 {newCount}개
+          {newCount} new posts
           <button
             className="like"
             onClick={() => {
@@ -58,7 +58,7 @@ export function Feed({
               setNewCount(0);
             }}
           >
-            확인
+            OK
           </button>
         </div>
       )}
@@ -89,7 +89,7 @@ export function Feed({
         onClick={loadMore}
         disabled={loading}
       >
-        {loading ? "불러오는 중…" : "더 보기"}
+        {loading ? "Loading…" : "Load more"}
       </button>
     </>
   );

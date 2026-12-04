@@ -56,7 +56,7 @@ export function App() {
       replace
       aria-current={url.pathname === href ? "page" : undefined}
     >
-      {{ "/": "홈", "/search": "탐색", "/me": "마이" }[href]}
+      {{ "/": "Home", "/search": "Explore", "/me": "Me" }[href]}
     </Link>
   );
   return (

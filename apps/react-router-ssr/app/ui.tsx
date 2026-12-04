@@ -22,7 +22,7 @@ export function Header({
       {back && (
         <button
           className="back"
-          aria-label="뒤로 가기"
+          aria-label="Go back"
           onClick={() => navigate(-1)}
         >
           ‹
@@ -37,13 +37,13 @@ export function TabBar() {
   return (
     <nav className="tabbar">
       <NavLink to="/" end replace>
-        홈
+        Home
       </NavLink>
       <NavLink to="/search" end replace>
-        탐색
+        Explore
       </NavLink>
       <NavLink to="/me" end replace>
-        마이
+        Me
       </NavLink>
     </nav>
   );
@@ -110,7 +110,7 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               className="modal"
               role="alertdialog"
               aria-modal="true"
-              aria-label="확인"
+              aria-label="Confirm"
             >
               <p>{pending.message}</p>
               <div className="row">
@@ -118,10 +118,10 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                   className="button secondary"
                   onClick={() => close(false)}
                 >
-                  취소
+                  Cancel
                 </button>
                 <button className="button" onClick={() => close(true)}>
-                  나가기
+                  Leave
                 </button>
               </div>
             </div>

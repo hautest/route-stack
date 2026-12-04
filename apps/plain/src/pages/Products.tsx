@@ -19,17 +19,17 @@ export function Products({ id }: { id: number }) {
     return (
       <div className="page">
         <Header title="" />
-        <p className="loading">불러오는 중…</p>
+        <p className="loading">Loading…</p>
       </div>
     );
   }
   return (
     <div className="page">
-      <Header title={product?.name ?? "상품 없음"} />
+      <Header title={product?.name ?? "No product"} />
       {product ? (
         <div className="content stack">
           <p>{product.description}</p>
-          <p>{(product.price * quantity).toLocaleString()}원</p>
+          <p>₩{(product.price * quantity).toLocaleString()}</p>
           <div className="row">
             <button
               className="like"
@@ -37,22 +37,22 @@ export function Products({ id }: { id: number }) {
             >
               −
             </button>
-            <span aria-label="수량">{quantity}</span>
+            <span aria-label="Quantity">{quantity}</span>
             <button className="like" onClick={() => setQuantity((q) => q + 1)}>
               +
             </button>
           </div>
-          <h3>다른 상품</h3>
+          <h3>Other products</h3>
           <ul>
             {[product.id + 1, product.id + 2].map((other) => (
               <li key={other}>
-                <Link href={`/products?id=${other}`}>상품 {other}</Link>
+                <Link href={`/products?id=${other}`}>Product {other}</Link>
               </li>
             ))}
           </ul>
         </div>
       ) : (
-        <p className="error">상품을 찾을 수 없어요.</p>
+        <p className="error">Product not found.</p>
       )}
     </div>
   );

@@ -7,7 +7,7 @@ export default async function Slow() {
   const { message } = await slow();
   return (
     <div className="page">
-      <Header title="느린 페이지" />
+      <Header title="Slow page" />
       <div className="content">{message}</div>
     </div>
   );

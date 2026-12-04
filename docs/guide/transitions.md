@@ -1,20 +1,20 @@
 # Transitions
 
-## Presets
+A transition is the keyframes two screens play when one replaces the other. route-stack ships three presets:
 
-| Preset     | Looks like                                                                                                        | Duration | Easing |
-| ---------- | ----------------------------------------------------------------------------------------------------------------- | -------- | ------ |
-| `ios`      | UIKit navigation push: the new screen slides in over the old one, which moves 30% left and darkens                | 350ms | `ease` |
-| `android`  | Android 14+ activity transition: the new screen slides in from 10% and fades in early; the old one moves 10% left | 450ms | `cubic-bezier(0.2, 0, 0, 1)` |
-| `material` | Material shared axis X: both screens move 30px and cross-fade                                                     | 300ms | `cubic-bezier(0.4, 0, 0.2, 1)` |
+| Preset     | Looks like                                                                                                        | Duration | Easing                         |
+| ---------- | ----------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------ |
+| `ios`      | UIKit navigation push: the new screen slides in over the old one, which moves 30% left and darkens                | 350ms    | `ease`                         |
+| `android`  | Android 14+ activity transition: the new screen slides in from 10% and fades in early; the old one moves 10% left | 450ms    | `cubic-bezier(0.2, 0, 0, 1)`   |
+| `material` | Material shared axis X: both screens move 30px and cross-fade                                                     | 300ms    | `cubic-bezier(0.4, 0, 0.2, 1)` |
 
-The default picks per platform: `android` on Android, `ios` elsewhere.
+**Defaults to `android` on Android and `ios` elsewhere.** Presets are not tied to a platform: pass `ios` on Android, or the other way around.
 
 <PhoneDemo preset="material" />
 
-## Choosing with `animate`
+## Choosing a transition per navigation {#choosing-with-animate}
 
-`animate` runs for every screen change and returns the transition to play, or `false` for none. The stack also calls it at rest to check whether a swipe back may start, so keep it pure and cheap.
+`animate` runs for every screen change and returns the transition to play, or `false` for none:
 
 ```tsx
 import { ios, material } from "route-stack";
@@ -28,6 +28,8 @@ import { ios, material } from "route-stack";
 >
 ```
 
+The stack also calls it at rest to check whether a swipe back may start, so keep it pure and cheap.
+
 | Argument    | Value                                  |
 | ----------- | -------------------------------------- |
 | `from`      | Path with query of the screen leaving  |
@@ -37,11 +39,11 @@ import { ios, material } from "route-stack";
 - The browser's forward button is a `"push"`: it slides in the screen it returns to.
 - `history.go(-3)` is one `"back"`.
 - A swipe back uses `animate(from, to, "back")` too; returning `false` there also turns the swipe off for that pair.
-- `false` still switches screens and keeps the one left.
+- `false` still switches screens. The screen you left is still kept.
 
-## Your own transition
+## Writing your own transition {#your-own-transition}
 
-A transition is data: keyframes for each screen, played forward on push and reversed on back (unless it has a `back` of its own).
+A transition is data. Its keyframes play forward on push and reversed on back, unless it has a `back` of its own:
 
 ```ts check
 import type { Transition } from "route-stack";
@@ -64,7 +66,11 @@ export const fade: Transition = {
 | `shade`      | Optional keyframes of a black layer over the lower screen, to darken it (`opacity` only)                                     |
 | `shadow`     | Optional fixed `box-shadow` of the upper screen during the slide                                                             |
 | `enterOnTop` | Whether the screen coming in is drawn above the one leaving                                                                  |
-| `back`       | Optional `enter` / `leave` / `shade` of its own for back, played forward. Without it, back plays push reversed. A `back` without a `shade` has none (not the push's) |
+| `back`       | Optional `enter` / `leave` / `shade` of its own for back, played forward                                                     |
+
+Without `back`, going back plays the push animation in reverse. The screen coming back plays `leave`, and the screen going away plays `enter`, both from end to start.
+
+If you set `back` but leave out its `shade`, going back has no shade. The push's `shade` is not used in its place.
 
 Keyframes are [Web Animations](https://developer.mozilla.org/docs/Web/API/Web_Animations_API) keyframes: any animatable CSS property works. Performance differs:
 
@@ -76,5 +82,4 @@ Keyframes are [Web Animations](https://developer.mozilla.org/docs/Web/API/Web_An
 
 - The presets use only `transform` and `opacity`.
 - `shadow` is a static style on the upper layer, not animated.
-- Without a `back`, the keyframes play in reverse on back: the screen coming back takes `leave`, the one going takes `enter`.
-- On back the layers stack as they did on push: with `enterOnTop`, the screen that came in on push stays on top.
+- On back the layers stack as they did on push. With `enterOnTop`, the screen that came in on push stays on top.

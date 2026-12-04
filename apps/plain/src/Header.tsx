@@ -10,7 +10,7 @@ export function Header({
       {back && (
         <button
           className="back"
-          aria-label="뒤로 가기"
+          aria-label="Go back"
           onClick={() => history.back()}
         >
           ‹

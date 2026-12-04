@@ -15,7 +15,7 @@ export default async function SearchResults({
   return (
     <div className="page">
       <SortDefault hasSort={typeof params.sort === "string"} />
-      <Header title={`"${q}" 검색 결과`} />
+      <Header title={`Results for "${q}"`} />
       <div className="content">
         <Form action="/search/results">
           <input
@@ -33,14 +33,14 @@ export default async function SearchResults({
           replace
           aria-current={sort === "new"}
         >
-          최신순
+          Newest
         </Link>
         <Link
           href={`/search/results?q=${encodeURIComponent(q)}&sort=popular`}
           replace
           aria-current={sort === "popular"}
         >
-          인기순
+          Popular
         </Link>
       </nav>
       <Results

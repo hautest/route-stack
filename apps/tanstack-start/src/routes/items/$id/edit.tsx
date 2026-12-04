@@ -32,7 +32,7 @@ function ItemEdit() {
 
   useEffect(() => {
     if (blocker.status !== "blocked") return;
-    confirm("저장하지 않고 나갈까요?").then((ok) =>
+    confirm("Leave without saving?").then((ok) =>
       ok ? blocker.proceed() : blocker.reset(),
     );
   }, [blocker, confirm]);
@@ -42,7 +42,7 @@ function ItemEdit() {
       className="content stack"
       onSubmit={async (e) => {
         e.preventDefault();
-        toast("저장했어요");
+        toast("Saved");
         await updateItem({ data: { id: item.id, title, body } });
         await router.invalidate();
         await navigate({
@@ -54,7 +54,7 @@ function ItemEdit() {
       }}
     >
       <label className="stack">
-        제목
+        Title
         <input
           className="field"
           name="title"
@@ -63,7 +63,7 @@ function ItemEdit() {
         />
       </label>
       <label className="stack">
-        본문
+        Content
         <textarea
           className="field"
           name="body"
@@ -72,7 +72,7 @@ function ItemEdit() {
         />
       </label>
       <button className="button" type="submit">
-        저장
+        Save
       </button>
     </form>
   );

@@ -2,7 +2,7 @@
 
 Native app navigation on the web, on the router you already use.
 
-Screens you leave stay alive, push and back slide like native screens, and a finger swipes back with the real previous screen behind it — not a snapshot. Built for web apps in a WebView (WKWebView, Android WebView), with adapters for the Next.js App Router, React Router and TanStack Router.
+Screens you leave stay alive, push and back slide like native screens, and a finger swipes back with the previous screen behind it. Built for web apps in a WebView (WKWebView, Android WebView), with adapters for the Next.js App Router, React Router and TanStack Router.
 
 **[Documentation](https://hautest.github.io/route-stack/)** · [Demo](https://hautest.github.io/route-stack/demo/) · [한국어 문서](https://hautest.github.io/route-stack/ko/)
 

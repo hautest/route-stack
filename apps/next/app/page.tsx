@@ -7,8 +7,8 @@ import { Header } from "./ui";
 export default function Home({ searchParams }: PageProps<"/">) {
   return (
     <div className="page">
-      <Header title="홈" back={false} />
-      <Suspense fallback={<p className="loading">불러오는 중…</p>}>
+      <Header title="Home" back={false} />
+      <Suspense fallback={<p className="loading">Loading…</p>}>
         <FeedSection searchParams={searchParams} />
       </Suspense>
     </div>
@@ -27,7 +27,7 @@ async function FeedSection({
     <>
       <nav className="chips">
         <Link className="chip" href="/" aria-current={!category}>
-          전체
+          All
         </Link>
         {CATEGORIES.map((c) => (
           <Link
@@ -41,19 +41,19 @@ async function FeedSection({
         ))}
       </nav>
       <nav className="quick">
-        <Link href="/about">소개</Link>
-        <Link href="/products?id=1">상품</Link>
-        <Link href="/orders">주문</Link>
-        <Link href="/settings">설정</Link>
-        <Link href="/lab">실험실</Link>
-        <Link href="/slow">느린 페이지</Link>
-        <Link href="/error">오류 페이지</Link>
-        <Link href="/crash">앱 오류</Link>
-        <Link href="/items/999">삭제된 글</Link>
-        <Link href="/items/1?fail=1">불러오기 실패</Link>
+        <Link href="/about">About</Link>
+        <Link href="/products?id=1">Product</Link>
+        <Link href="/orders">Orders</Link>
+        <Link href="/settings">Settings</Link>
+        <Link href="/lab">Lab</Link>
+        <Link href="/slow">Slow page</Link>
+        <Link href="/error">Error page</Link>
+        <Link href="/crash">App error</Link>
+        <Link href="/items/999">Deleted post</Link>
+        <Link href="/items/1?fail=1">Load failure</Link>
         {/* Plain anchors on purpose: a full document navigation. */}
-        <a href="/about">소개(문서 이동)</a>
-        <a href="https://example.com">외부 링크</a>
+        <a href="/about">About (full page load)</a>
+        <a href="https://example.com">External link</a>
       </nav>
       <Feed key={category ?? ""} category={category} initial={items} />
     </>

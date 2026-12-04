@@ -1,12 +1,10 @@
 # Troubleshooting
 
-## iOS Safari: two swipes
+## The page jumps after an edge swipe in iOS Safari {#ios-safari-two-swipes}
 
-**What you see:** in Safari (not in an app's WebView), dragging from the left edge shows Safari's own back preview, and at the end the page jumps.
+Safari's own back swipe runs at the same time as the stack's, and a page cannot turn Safari's off. This happens in Safari, not in an app's WebView. Dragging from the left edge shows Safari's back preview, a snapshot of the page, while the stack lifts the screens and scrolls the window. When Safari puts the live page back, it differs from the snapshot, and the page jumps.
 
-**Why:** Safari's back swipe cannot be turned off by a page. The stack's swipe starts at the same time, lifts the screens and scrolls the window, while Safari shows a snapshot of the page. When Safari puts the live page back, it differs from the snapshot.
-
-**Fix:** turn the stack's swipe off in Safari, and leave the gesture to Safari:
+Turn the stack's swipe off in Safari, and leave the gesture to Safari:
 
 ```tsx
 const inSafari =
@@ -23,9 +21,9 @@ The check also matches Chrome and Firefox on iOS, which have the same swipe. `un
 
 A web app added to the home screen (`display-mode: standalone`) has no Safari swipe, so the stack's stays on there.
 
-## iOS Safari: no slide after Safari's own back swipe
+## The screen changes without a slide after a back gesture
 
-Safari slides the page itself during its edge swipe, and shows the screen arrived at. The stack does not slide it a second time: the screens change in place (a traversal with `hasUAVisualTransition`, so Chrome's back gesture on Android and Safari's trackpad swipe on a Mac too). The change lasts a few frames, during which the screen takes no taps and no scroll, and `--route-stack-progress` is not written. Safari before 18 does not report these traversals (it has no `hasUAVisualTransition`), so there the stack still slides after Safari's swipe.
+The browser slid the page itself, so the stack does not slide it a second time. This is expected. See [Back gestures the browser draws](/guide/swipe-back#browser-drawn-back).
 
 ## A carousel or scroller flashes when a slide starts (iOS)
 
@@ -35,11 +33,13 @@ The element is drawn on its own layer; Safari Web Inspector's Layers tab shows w
 
 The first frame of a back waits for the kept screen to be laid out again. Use `content-visibility: auto` on long lists: see [Scroll & Layers](/guide/scroll-and-layers#long-lists).
 
-With React Router, back also waits for the loaders of the screen it returns to. Data caching or streaming shortens that wait (see [Faster navigation](/guide/routers#faster-navigation)).
+With React Router, back also waits for the loaders of the screen it returns to. Data caching or streaming shortens that wait. See [Faster navigation](/guide/routers#faster-navigation).
 
 ## A header above the stack jumps
 
-An element in the normal flow above `<Stack>` scrolls with the window, and the window is moved behind the layers during a slide. When the two screens sit at different scroll positions, the header pops in or out. Make it `position: fixed` and pad the screens, or move it inside the stack. See [Scroll & Layers](/guide/scroll-and-layers#outside-the-stack).
+A header in the normal flow above `<Stack>` scrolls with the window, which moves behind the layers during a slide. When the two screens sit at different scroll positions, the header pops in or out. Make it `position: fixed` and pad the screens, or move it inside the stack. See [Scroll & Layers](/guide/scroll-and-layers#outside-the-stack).
+
+When a slide goes to a screen at the top from less than a viewport down, such a header is also out of view for a frame or two. See [Scrolling ahead](/how-it-works/overview#scrolling-ahead).
 
 ## Screens slide to the wrong place or vanish
 
@@ -58,11 +58,11 @@ In development the stack warns in the console when the first slide starts, namin
 
 ## Two transitions play at once
 
-A router View Transition is on. Turn off React Router `viewTransition` and TanStack `defaultViewTransition`.
+A router View Transition is on. Turn off React Router `viewTransition` and TanStack `defaultViewTransition`. See [Routers](/guide/routers).
 
 ## Next.js: a query change does not slide
 
-A push from `/items?id=1` to `/items?id=2` stays on the same screen. `instrumentation-client.ts` is missing — in development the console says so:
+A push from `/items?id=1` to `/items?id=2` stays on the same screen. `instrumentation-client.ts` is missing. In development the console says so. Add it:
 
 ```ts
 // instrumentation-client.ts
@@ -73,6 +73,14 @@ export { onRouterTransitionStart } from "route-stack/next";
 
 `animate`, a `swipe` function or `sameScreen` was passed from a Server Component (`layout.tsx`). Wrap the stack in a Client Component: see [Routers](/guide/routers#next-js-app-router).
 
-## Seeing what the stack does
+## A modal or toast stays over the next screen {#portal-stays}
 
-Set the debug log and watch the events: see [API](/reference/api#debug-log). `late-scroll` means the window was not where the arriving screen sits when a slide ended — something else scrolled it during the slide.
+On React 19.2, a portal rendered inside a screen stays on the page after the screen is hidden ([React #35000](https://github.com/facebook/react/issues/35000)). A modal, toast or menu portaled to `<body>` from a screen left open stays over the next one. Upgrade to 19.3, or close such overlays before navigating away.
+
+## The tab shows a previous screen's title {#title-stays}
+
+On React 19.2, a `<title>`, `<meta>` or `<link>` rendered inside a screen is not removed when the screen is hidden. React 19 hoists them to `<head>`, so the document can show a kept screen's title. Upgrade to 19.3, or set them outside the stack.
+
+## Logging what the stack does {#seeing-what-the-stack-does}
+
+Set the debug log and watch the events: see [API](/reference/api#debug-log). `late-scroll` means the window was not where the arriving screen sits when a slide ended. Something else scrolled it during the slide.

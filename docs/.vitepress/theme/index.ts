@@ -3,6 +3,7 @@ import DefaultTheme from "vitepress/theme";
 import { h } from "vue";
 import "virtual:group-icons.css";
 import PhoneDemo from "./components/PhoneDemo.vue";
+import SlideLayers from "./components/SlideLayers.vue";
 import "./custom.css";
 
 export default {
@@ -13,5 +14,6 @@ export default {
     }),
   enhanceApp({ app }) {
     app.component("PhoneDemo", PhoneDemo);
+    app.component("SlideLayers", SlideLayers);
   },
 } satisfies Theme;

@@ -11,11 +11,11 @@ export function LoginForm() {
     <form
       action={login.bind(null, next)}
       className="content stack"
-      onSubmit={() => toast("로그인했어요")}
+      onSubmit={() => toast("Logged in")}
     >
-      <p>로그인하면 마이, 주문, 설정을 볼 수 있어요.</p>
+      <p>Log in to see Me, Orders, and Settings.</p>
       <button className="button" type="submit">
-        로그인
+        Log in
       </button>
     </form>
   );

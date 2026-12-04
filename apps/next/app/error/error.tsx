@@ -7,10 +7,10 @@ import { Header } from "../ui";
 export default function RouteError() {
   return (
     <div className="page">
-      <Header title="오류" />
+      <Header title="Error" />
       <div className="error">
-        <p>/error 렌더 중 오류</p>
-        <Link href="/">홈으로</Link>
+        <p>Render error in /error</p>
+        <Link href="/">Go home</Link>
       </div>
     </div>
   );

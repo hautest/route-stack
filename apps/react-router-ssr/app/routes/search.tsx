@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Form, Link, useSearchParams } from "react-router";
 import { Header } from "../ui";
 
-const POPULAR = ["리액트", "라우터", "스택"];
+const POPULAR = ["React", "Router", "Stack"];
 
 export default function Search() {
   const [params, setParams] = useSearchParams();
@@ -10,14 +10,14 @@ export default function Search() {
 
   return (
     <div className="page">
-      <Header title="탐색" back={false} />
+      <Header title="Explore" back={false} />
       <div className="content stack">
         <Form action="/search/results">
           <input
             className="field"
             type="search"
             name="q"
-            placeholder="검색어를 입력하세요"
+            placeholder="Search"
             autoFocus
             value={text}
             onChange={(e) => {
@@ -29,7 +29,7 @@ export default function Search() {
           />
         </Form>
         <div>
-          <p className="muted">인기 검색어</p>
+          <p className="muted">Popular searches</p>
           <div className="row">
             {POPULAR.map((q) => (
               <Link

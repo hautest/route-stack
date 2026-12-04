@@ -18,8 +18,8 @@ const ROUTES = [
   "/?rows=1000",
   "/about",
   "/search",
-  "/search?q=리액트",
-  "/search/results?q=리액트",
+  "/search?q=React",
+  "/search/results?q=React",
   "/items/1",
   "/items/1?tab=info",
   "/items/1/edit",
@@ -34,18 +34,18 @@ const PLAIN_ROUTES = [
   "/?rows=1000",
   "/about",
   "/search",
-  "/search/results?q=리액트",
+  "/search/results?q=React",
   "/items/1",
   "/items/1?tab=info",
   "/products?id=1",
   "/lab",
 ];
 const ERROR_ROUTES = [
-  ["/error", "/error 렌더 중 오류"],
-  ["/crash", "앱 오류"],
-  ["/items/999", "찾을 수 없어요"],
-  ["/items/1?fail=1", "불러오지 못했어요"],
-  ["/no-such-page", "찾을 수 없어요"],
+  ["/error", "Render error in /error"],
+  ["/crash", "App error"],
+  ["/items/999", "not found"],
+  ["/items/1?fail=1", "Couldn't load"],
+  ["/no-such-page", "not found"],
 ];
 
 const names = process.argv.slice(2).length
@@ -168,7 +168,7 @@ for (const name of names) {
     );
 
     await page
-      .getByRole("button", { name: "더 보기" })
+      .getByRole("button", { name: "Load more", exact: true })
       .filter({ visible: true })
       .click();
     await page.waitForFunction(
@@ -200,7 +200,7 @@ for (const name of names) {
     await goto("/");
     const before = await historyLength();
     await page
-      .locator(".chips a", { hasText: "개발" })
+      .locator(".chips a", { hasText: "Dev" })
       .filter({ visible: true })
       .click();
     await waitPath((current) => current === "/?category=dev");
@@ -217,48 +217,44 @@ for (const name of names) {
       await input.evaluate((el) => el === document.activeElement),
       "search input not focused",
     );
-    await input.pressSequentially("스택", { delay: 50 });
-    await waitPath((current) => current === "/search?q=스택");
+    await input.pressSequentially("Stack", { delay: 50 });
+    await waitPath((current) => current === "/search?q=Stack");
     expect((await historyLength()) === before, "typing pushed history entries");
     expect(
       await input.evaluate((el) => el === document.activeElement),
       "focus lost while typing",
     );
     await input.press("Enter");
-    await waitPath((current) => current.startsWith("/search/results?q=스택"));
+    await waitPath((current) => current.startsWith("/search/results?q=Stack"));
     expect((await historyLength()) === before + 1, "submit did not push");
   });
 
   await check("/search/results sort normalize + push", async () => {
-    await goto("/search/results?q=리액트");
-    await waitPath(
-      (current) => current === "/search/results?q=리액트&sort=new",
-    );
+    await goto("/search/results?q=React");
+    await waitPath((current) => current === "/search/results?q=React&sort=new");
     const before = await historyLength();
     expect(
       before === 2,
       `sort normalization pushed (history.length=${before})`,
     );
     await page
-      .getByRole("button", { name: "미리보기" })
+      .getByRole("button", { name: "Preview", exact: true })
       .filter({ visible: true })
       .first()
       .click();
     const input = page
       .locator('.content input[name="q"]')
       .filter({ visible: true });
-    await input.fill("라우터");
+    await input.fill("Router");
     await input.press("Enter");
     await waitPath(
-      (current) => current === "/search/results?q=라우터&sort=new",
+      (current) => current === "/search/results?q=Router&sort=new",
     );
     expect((await historyLength()) === before + 1, "new query did not push");
     await back();
-    await waitPath(
-      (current) => current === "/search/results?q=리액트&sort=new",
-    );
+    await waitPath((current) => current === "/search/results?q=React&sort=new");
     await page
-      .locator(".header h1", { hasText: "리액트" })
+      .locator(".header h1", { hasText: "React" })
       .filter({ visible: true })
       .waitFor();
   });
@@ -271,25 +267,29 @@ for (const name of names) {
       .click();
     const before = await historyLength();
     await page
-      .getByRole("link", { name: "상품 2" })
+      .getByRole("link", { name: "Product 2", exact: true })
       .filter({ visible: true })
       .click();
     await waitPath((current) => current === "/products?id=2");
     expect((await historyLength()) === before + 1, "product link did not push");
     await page
-      .locator(".header h1", { hasText: "상품 2" })
+      .locator(".header h1", { hasText: "Product 2" })
       .filter({ visible: true })
       .waitFor();
     await back();
     await waitPath((current) => current === "/products?id=1");
-    await page.getByText("상품 1").filter({ visible: true }).first().waitFor();
+    await page
+      .getByText("Product 1")
+      .filter({ visible: true })
+      .first()
+      .waitFor();
   });
 
   await check("/items comments scroll + tab push", async () => {
     await goto("/items/1");
     const before = await historyLength();
     await page
-      .getByRole("button", { name: "댓글 보기 ↓" })
+      .getByRole("button", { name: "Go to comments ↓" })
       .filter({ visible: true })
       .click();
     expect((await historyLength()) === before, "scroll added an entry");
@@ -298,7 +298,7 @@ for (const name of names) {
       "did not scroll to comments",
     );
     await page
-      .getByRole("link", { name: "정보" })
+      .getByRole("link", { name: "Info", exact: true })
       .filter({ visible: true })
       .click();
     await waitPath((current) => current === "/items/1?tab=info");
@@ -330,18 +330,21 @@ for (const name of names) {
       await goto("/login?next=/settings");
       const before = await historyLength();
       await page
-        .getByRole("button", { name: "로그인" })
+        .getByRole("button", { name: "Log in", exact: true })
         .filter({ visible: true })
         .click();
       await waitPath((current) => current === "/settings");
-      await page.getByText("푸시 알림").filter({ visible: true }).waitFor();
+      await page
+        .getByText("Push notifications")
+        .filter({ visible: true })
+        .waitFor();
       expect((await historyLength()) === before, "login did not replace");
     });
 
     await check("logged in: /me /orders /settings", async () => {
       await goto("/me");
       await page
-        .getByRole("button", { name: "로그아웃" })
+        .getByRole("button", { name: "Log out", exact: true })
         .filter({ visible: true })
         .waitFor();
       await goto("/orders");
@@ -350,7 +353,10 @@ for (const name of names) {
         .filter({ visible: true })
         .waitFor({ timeout: 5000 });
       await goto("/settings");
-      await page.getByText("푸시 알림").filter({ visible: true }).waitFor();
+      await page
+        .getByText("Push notifications")
+        .filter({ visible: true })
+        .waitFor();
       await goto("/login?next=/orders");
       await waitPath((current) => current === "/orders");
     });
@@ -358,7 +364,7 @@ for (const name of names) {
     await check("edit save replaces to detail", async () => {
       await goto("/items/2");
       await page
-        .getByRole("link", { name: "수정" })
+        .getByRole("link", { name: "Edit", exact: true })
         .filter({ visible: true })
         .click();
       await waitPath((current) => current === "/items/2/edit");
@@ -366,14 +372,14 @@ for (const name of names) {
       await page
         .locator('input[name="title"]')
         .filter({ visible: true })
-        .fill("수정한 제목 2");
+        .fill("Updated title 2");
       await page
-        .getByRole("button", { name: "저장" })
+        .getByRole("button", { name: "Save", exact: true })
         .filter({ visible: true })
         .click();
       await waitPath((current) => current === "/items/2");
       await page
-        .locator(".header h1", { hasText: "수정한 제목 2" })
+        .locator(".header h1", { hasText: "Updated title 2" })
         .filter({ visible: true })
         .waitFor();
       expect((await historyLength()) === before, "save did not replace");
@@ -383,21 +389,23 @@ for (const name of names) {
       await check("edit blocker modal", async () => {
         await goto("/items/3");
         await page
-          .getByRole("link", { name: "수정" })
+          .getByRole("link", { name: "Edit", exact: true })
           .filter({ visible: true })
           .click();
         await waitPath((current) => current === "/items/3/edit");
         await page
           .locator('input[name="title"]')
           .filter({ visible: true })
-          .fill("저장 안 할 제목");
+          .fill("Unsaved title");
         await page
-          .getByRole("button", { name: "뒤로 가기" })
+          .getByRole("button", { name: "Go back", exact: true })
           .filter({ visible: true })
           .click();
         const dialog = page.getByRole("alertdialog").filter({ visible: true });
         await dialog.waitFor();
-        await dialog.getByRole("button", { name: "취소" }).click();
+        await dialog
+          .getByRole("button", { name: "Cancel", exact: true })
+          .click();
         await dialog.waitFor({ state: "hidden" });
         await page.waitForTimeout(300);
         expect(path() === "/items/3/edit", `cancel left the page: ${path()}`);
@@ -405,15 +413,17 @@ for (const name of names) {
           (await page
             .locator('input[name="title"]')
             .filter({ visible: true })
-            .inputValue()) === "저장 안 할 제목",
+            .inputValue()) === "Unsaved title",
           "input lost after cancel",
         );
         await page
-          .getByRole("button", { name: "뒤로 가기" })
+          .getByRole("button", { name: "Go back", exact: true })
           .filter({ visible: true })
           .click();
         await dialog.waitFor();
-        await dialog.getByRole("button", { name: "나가기" }).click();
+        await dialog
+          .getByRole("button", { name: "Leave", exact: true })
+          .click();
         await waitPath((current) => current === "/items/3");
       });
     }
@@ -421,7 +431,7 @@ for (const name of names) {
     await check("logout", async () => {
       await goto("/me");
       await page
-        .getByRole("button", { name: "로그아웃" })
+        .getByRole("button", { name: "Log out", exact: true })
         .filter({ visible: true })
         .click();
       await waitPath((current) => current === "/");

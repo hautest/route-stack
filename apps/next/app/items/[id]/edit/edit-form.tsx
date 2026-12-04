@@ -15,10 +15,10 @@ export function EditForm() {
     <form
       action={saveItem.bind(null, item.id)}
       className="content stack"
-      onSubmit={() => toast("저장했어요")}
+      onSubmit={() => toast("Saved")}
     >
       <label className="stack">
-        제목
+        Title
         <input
           className="field"
           name="title"
@@ -27,7 +27,7 @@ export function EditForm() {
         />
       </label>
       <label className="stack">
-        본문
+        Content
         <textarea
           className="field"
           name="body"
@@ -36,7 +36,7 @@ export function EditForm() {
         />
       </label>
       <button className="button" type="submit">
-        저장
+        Save
       </button>
     </form>
   );
