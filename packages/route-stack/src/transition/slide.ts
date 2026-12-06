@@ -368,22 +368,13 @@ export function slide(
 
       // A slide played to its end aims the window first: logged, so a blank
       // frame can be traced to it. A slide cut by a navigation without
-      // animation is the expected case, as one shorter than the window's way
-      // to the top (aim.ts).
-      if (rested && !aim.busy)
-        log("late-scroll", { scrollY, want: offsetOf(shown) });
+      // animation is the expected case, as one the browser scrolled under
+      // (Safari's bar coming back at the top).
+      if (rested) log("late-scroll", { scrollY, want: offsetOf(shown) });
       motion.pause();
-      if (!aim.busy || aim.aimed?.host !== shown.host) aim.at(shown);
-      // A frame after the window's last move, never in it: that move may be
-      // this frame's (the last of its way to the top).
-      const wait = (moved: boolean) => {
-        deferred = requestAnimationFrame(() => {
-          if (aim.busy) wait(true);
-          else if (moved) wait(false);
-          else drop();
-        });
-      };
-      wait(aim.busy);
+      aim.at(shown);
+      // A frame after the window's move, never in it.
+      deferred = requestAnimationFrame(drop);
     },
   };
 }

@@ -39,8 +39,6 @@ With React Router, back also waits for the loaders of the screen it returns to. 
 
 A header in the normal flow above `<Stack>` scrolls with the window, which moves behind the layers during a slide. When the two screens sit at different scroll positions, the header pops in or out. Make it `position: fixed` and pad the screens, or move it inside the stack. See [Scroll & Layers](/guide/scroll-and-layers#outside-the-stack).
 
-When a slide goes to a screen at the top from less than a viewport down, such a header is also out of view for a few frames. See [Scrolling ahead](/how-it-works/overview#scrolling-ahead).
-
 ## Screens slide to the wrong place or vanish
 
 During a slide both screens are `position: fixed` layers, placed on the viewport. By a CSS rule, an element with any of these properties becomes the containing block of its fixed descendants instead, so the layers are placed — and scrolled — relative to it:

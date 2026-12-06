@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { frame } from "../test/browser";
 import { slide, type Layer } from "./slide";
 import { ios } from "./transitions";
@@ -30,55 +30,30 @@ afterEach(() => {
   scrollTo(0, 0);
 });
 
-// iOS WebKit drops a scroll to the top while its scroll view sits above the
-// page (under Safari's top bar), and went on drawing the screen left's scroll
-// under the screen arrived at. Only seen on a device: here, the way the window
-// takes so that the scroll to the top is never asked from under a bar.
-test("the window reaches the top from less than a viewport down by way of a viewport down", async () => {
+// One scroll, never two close together: iOS WebKit applies its answer to a
+// scroll over one the page has made since, and for a frame
+// visualViewport.offsetTop is off by the distance between the two. (By way of
+// a viewport down, as Safari before iOS 27 needs from under its bar, a bar an
+// app keeps above the keyboard jumped off screen.)
+test("the window goes to the top in one scroll, from however little down", async () => {
   const made = page(3000);
   root = made.root;
   scrollTo(0, 50);
   made.leave.scroll = 50;
   const control = slide(made.enter, made.leave, fast, false);
-  control.aim("enter");
-  expect(Math.round(scrollY)).toBe(view());
-  // Through a whole frame, what observes the layers' content included: it
-  // aims again at once, and must not cut the way short.
-  await frame();
-  await new Promise((resolve) => setTimeout(resolve));
-  expect(Math.round(scrollY)).toBe(view());
-  await frame();
-  await frame();
-  // Three frames in, iOS WebKit's answer to the first scroll may still be to
-  // come: a scroll now would be overwritten by it.
-  expect(Math.round(scrollY)).toBe(view());
-  await frame();
-  expect(scrollY).toBe(0);
-  control.end(made.enter, true);
-});
-
-// A router scrolls to the top itself as the screen changes. From under a bar
-// iOS WebKit (before 27) drops that scroll and puts the window back where it
-// was: the last scroll of the way would be asked from under the bar too.
-test("a window moved back under the bar on its way starts the way again", async () => {
-  const made = page(3000);
-  root = made.root;
-  scrollTo(0, 50);
-  made.leave.scroll = 50;
-  const control = slide(made.enter, made.leave, fast, false);
-  control.aim("enter");
-  expect(Math.round(scrollY)).toBe(view());
-  await frame();
-  scrollTo(0, 50);
-  await frame();
-  await frame();
-  expect(scrollY).toBe(50);
-  await frame();
-  expect(Math.round(scrollY)).toBe(view());
-  for (let i = 0; i < 3; i++) await frame();
-  expect(Math.round(scrollY)).toBe(view());
-  await frame();
-  expect(scrollY).toBe(0);
+  const scrolls = vi.spyOn(window, "scrollTo");
+  try {
+    control.aim("enter");
+    expect(scrollY).toBe(0);
+    for (let i = 0; i < 4; i++) await frame();
+    // Aimed again as the layers' content is observed: to the top again, a
+    // scroll that moves nothing. Never anywhere else.
+    const tops = scrolls.mock.calls.map(([to]) => (to as ScrollToOptions).top);
+    expect(tops.length).toBeGreaterThan(0);
+    expect(tops.every((top) => top === 0)).toBe(true);
+  } finally {
+    scrolls.mockRestore();
+  }
   control.end(made.enter, true);
 });
 
@@ -122,62 +97,21 @@ test("a scrolled screen is aimed at where it was left", () => {
   control.end(made.enter, true);
 });
 
-// The layers dropped with the window still on its way would show the screen
-// a viewport down.
-test("a slide ended while the window is on its way drops once it is there", async () => {
-  const made = page(3000);
-  root = made.root;
-  scrollTo(0, 50);
-  made.leave.scroll = 50;
-  const control = slide(made.enter, made.leave, fast, false);
-  control.aim("enter");
-  control.end(made.enter);
-  expect(control.pending).toBe(true);
-  expect(made.enter.host.style.position).toBe("fixed");
-  while (control.pending) await frame();
-  expect(scrollY).toBe(0);
-  expect(made.enter.host.style.position).toBe("");
-});
-
-// The stack unmounted, or another slide began: the layers go at once.
-test("a slide dropped at once on the window's way to the top leaves it at the top", () => {
-  const made = page(3000);
-  root = made.root;
-  scrollTo(0, 50);
-  made.leave.scroll = 50;
-  const control = slide(made.enter, made.leave, fast, false);
-  control.aim("enter");
-  expect(Math.round(scrollY)).toBe(view());
-  control.end(made.enter, true);
-  expect(scrollY).toBe(0);
-});
-
 // A window saved half a pixel down, or pulled above the page as the slide
-// began, is at the top for the browser's bar: the way there is the same.
-test.each([0.4, -20])(
-  "a screen saved at %f is reached as the top",
-  async (saved) => {
-    const made = page(3000);
-    root = made.root;
-    scrollTo(0, 50);
-    made.leave.scroll = 50;
-    made.enter.scroll = saved;
-    const control = slide(made.enter, made.leave, fast, false);
-    control.aim("enter");
-    expect(Math.round(scrollY)).toBe(view());
-    await frame();
-    await new Promise((resolve) => setTimeout(resolve));
-    expect(Math.round(scrollY)).toBe(view());
-    await frame();
-    await frame();
-    expect(Math.round(scrollY)).toBe(view());
-    await frame();
-    expect(scrollY).toBe(0);
-    // The window is there already: the layers drop at once.
-    control.end(made.enter);
-    expect(control.pending).toBe(false);
-  },
-);
+// began, is at the top.
+test.each([0.4, -20])("a screen saved at %f is reached as the top", (saved) => {
+  const made = page(3000);
+  root = made.root;
+  scrollTo(0, 50);
+  made.leave.scroll = 50;
+  made.enter.scroll = saved;
+  const control = slide(made.enter, made.leave, fast, false);
+  control.aim("enter");
+  expect(scrollY).toBe(0);
+  // The window is there already: the layers drop at once.
+  control.end(made.enter);
+  expect(control.pending).toBe(false);
+});
 
 // The layers are placed where the stack is on screen: a slide that put the
 // window back at the left would leave them beside it.
