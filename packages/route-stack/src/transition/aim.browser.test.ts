@@ -49,6 +49,35 @@ test("the window reaches the top from less than a viewport down by way of a view
   expect(Math.round(scrollY)).toBe(view());
   await frame();
   await frame();
+  // Three frames in, iOS WebKit's answer to the first scroll may still be to
+  // come: a scroll now would be overwritten by it.
+  expect(Math.round(scrollY)).toBe(view());
+  await frame();
+  expect(scrollY).toBe(0);
+  control.end(made.enter, true);
+});
+
+// A router scrolls to the top itself as the screen changes. From under a bar
+// iOS WebKit (before 27) drops that scroll and puts the window back where it
+// was: the last scroll of the way would be asked from under the bar too.
+test("a window moved back under the bar on its way starts the way again", async () => {
+  const made = page(3000);
+  root = made.root;
+  scrollTo(0, 50);
+  made.leave.scroll = 50;
+  const control = slide(made.enter, made.leave, fast, false);
+  control.aim("enter");
+  expect(Math.round(scrollY)).toBe(view());
+  await frame();
+  scrollTo(0, 50);
+  await frame();
+  await frame();
+  expect(scrollY).toBe(50);
+  await frame();
+  expect(Math.round(scrollY)).toBe(view());
+  for (let i = 0; i < 3; i++) await frame();
+  expect(Math.round(scrollY)).toBe(view());
+  await frame();
   expect(scrollY).toBe(0);
   control.end(made.enter, true);
 });
@@ -140,6 +169,8 @@ test.each([0.4, -20])(
     await new Promise((resolve) => setTimeout(resolve));
     expect(Math.round(scrollY)).toBe(view());
     await frame();
+    await frame();
+    expect(Math.round(scrollY)).toBe(view());
     await frame();
     expect(scrollY).toBe(0);
     // The window is there already: the layers drop at once.

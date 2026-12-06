@@ -214,7 +214,7 @@ describe("Stack", () => {
 
   // The window's way to the top (aim.ts), through the stack: what observes the
   // screens' content aims again in the first frame, and must not cut it short.
-  test("a push from near the top takes the window a viewport down, then to the top two frames later", async () => {
+  test("a push from near the top takes the window a viewport down, then to the top four frames later", async () => {
     app = mount();
     await scrolled(50);
     const seen: [y: number, frame: number][] = [];
@@ -237,7 +237,7 @@ describe("Stack", () => {
     );
     const top = seen.find(([y]) => y === 0);
     expect(down && top).toBeTruthy();
-    expect(top![1] - down![1]).toBeGreaterThanOrEqual(2);
+    expect(top![1] - down![1]).toBeGreaterThanOrEqual(4);
     expect(scrollY).toBe(0);
   });
 

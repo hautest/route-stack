@@ -24,7 +24,14 @@ export const scrollWindow = (y: number) =>
  * window scrolled less than the bar's height), then draws the old scroll
  * under a window that reads 0. So the top is reached from below any bar: a
  * window less than a viewport down goes a viewport down first, and to the top
- * two frames later, each a scroll of its own for the browser.
+ * four frame callbacks later, each a scroll of its own for the browser. iOS
+ * WebKit applies the UI process's answer to a scroll right after the callbacks
+ * of the second frame from the one that committed it, with no check that the
+ * page has scrolled since. A scroll made in that frame is overwritten for a
+ * frame: the layout viewport stays a viewport down (visualViewport.offsetTop
+ * reads minus a viewport) and composited layers go blank. Four callbacks, as
+ * the first one runs in the committing frame itself when the scroll was made
+ * outside of one (a back by a button): the third frame from it, at the least.
  */
 export function aimOf(
   root: HTMLElement,
@@ -68,7 +75,7 @@ export function aimOf(
       aimed = layer;
       grow(height);
       // Already on its way to the top: aimed there again (a screen's content
-      // grew, a redirect took its place), the two frames are not cut short.
+      // grew, a redirect took its place), the four frames are not cut short.
       if (hop && Math.round(offset) <= 0) return;
       stop();
 
@@ -83,13 +90,23 @@ export function aimOf(
         return scrollWindow(to > 0 ? offset : 0);
 
       grow(2 * view);
-      scrollWindow(view);
-      hop = requestAnimationFrame(() => {
-        hop = requestAnimationFrame(() => {
+      const down = (again: boolean) => {
+        scrollWindow(view);
+        let frames = 4;
+        const back = () => {
+          if (--frames) return void (hop = requestAnimationFrame(back));
           hop = 0;
-          scrollWindow(0);
-        });
-      });
+          // Measured, not assumed: a router's own scroll to the top meanwhile
+          // is dropped from under the bar, and the browser puts the window
+          // back where it was. To the top from there is dropped as well, so
+          // the way starts again, once.
+          const y = Math.round(scrollY);
+          if (again || y <= 0 || y >= view) scrollWindow(0);
+          else down(true);
+        };
+        hop = requestAnimationFrame(back);
+      };
+      down(false);
     },
     /** Lets the root size to its content again, unless another slide holds it. */
     release() {

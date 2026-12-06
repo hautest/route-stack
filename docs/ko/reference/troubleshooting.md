@@ -39,7 +39,7 @@ React Router에서는 뒤로 가기도 돌아갈 Screen의 loader를 기다립�
 
 `<Stack>` 위에 일반 흐름으로 놓인 헤더는 window와 함께 스크롤됩니다. 슬라이드 중에는 이 window가 레이어 뒤에서 움직입니다. 그래서 두 Screen의 스크롤 위치가 다르면 헤더가 갑자기 나타나거나 사라집니다. 헤더를 `position: fixed`로 바꾸고 Screen에 여백을 주거나, 스택 안으로 옮기면 됩니다. 자세한 내용은 [스크롤과 레이어](/ko/guide/scroll-and-layers#outside-the-stack)에 있습니다.
 
-뷰포트 높이보다 덜 내려간 상태에서 맨 위에 있는 Screen으로 슬라이드하면, 이런 헤더가 한두 프레임 동안 보이지 않기도 합니다. 자세한 내용은 [스크롤 위치 미리 맞추기](/ko/how-it-works/overview#scrolling-ahead)에 있습니다.
+뷰포트 높이보다 덜 내려간 상태에서 맨 위에 있는 Screen으로 슬라이드하면, 이런 헤더가 몇 프레임 동안 보이지 않기도 합니다. 자세한 내용은 [스크롤 위치 미리 맞추기](/ko/how-it-works/overview#scrolling-ahead)에 있습니다.
 
 ## Screen이 엉뚱한 곳으로 슬라이드하거나 사라짐 {#screens-slide-to-the-wrong-place-or-vanish}
 
