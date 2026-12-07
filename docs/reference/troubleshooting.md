@@ -29,6 +29,24 @@ The browser slid the page itself, so the stack does not slide it a second time. 
 
 The element is drawn on its own layer; Safari Web Inspector's Layers tab shows which elements are. Turn that off under `[data-stack-animating]`. See [Scroll & Layers](/guide/scroll-and-layers#elements-on-their-own-layer-data-stack-animating).
 
+## A screen arrives scrolled a little down (iOS 16.1 to 26) {#arrives-scrolled}
+
+After a push or a back from a screen scrolled only a little, the next screen shows scrolled by the same amount.
+
+This is a WebKit bug, fixed in iOS 27. When something covers the top of the WebView (the status bar in Safari), a scroll to the top is dropped while the page is scrolled less than its height. In Safari there is no way around it. Android is not affected.
+
+In a WebView app, give the WebView no top content inset and it does not happen. The page then draws under the status bar, so pad its top with `env(safe-area-inset-top)` (needs `viewport-fit=cover`).
+
+```tsx
+// react-native-webview: "never" is the default. Keep it.
+<WebView contentInsetAdjustmentBehavior="never" />
+```
+
+```swift
+// WKWebView
+webView.scrollView.contentInsetAdjustmentBehavior = .never
+```
+
 ## Back starts late on a long page
 
 The first frame of a back waits for the kept screen to be laid out again. Use `content-visibility: auto` on long lists: see [Scroll & Layers](/guide/scroll-and-layers#long-lists).
@@ -38,8 +56,6 @@ With React Router, back also waits for the loaders of the screen it returns to. 
 ## A header above the stack jumps
 
 A header in the normal flow above `<Stack>` scrolls with the window, which moves behind the layers during a slide. When the two screens sit at different scroll positions, the header pops in or out. Make it `position: fixed` and pad the screens, or move it inside the stack. See [Scroll & Layers](/guide/scroll-and-layers#outside-the-stack).
-
-When a slide goes to a screen at the top from less than a viewport down, such a header is also out of view for a frame or two. See [Scrolling ahead](/how-it-works/overview#scrolling-ahead).
 
 ## Screens slide to the wrong place or vanish
 

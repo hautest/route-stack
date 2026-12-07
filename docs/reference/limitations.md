@@ -32,6 +32,7 @@
 
 - iOS Safari, the browser and not a WebView, runs its own edge swipe alongside the stack's. See [Troubleshooting](./troubleshooting#ios-safari-two-swipes).
 - On iOS 26 Safari, the area behind Safari's bars shows the page background while a slide lasts, and the screen's content once it ends. Safari draws the page behind its translucent bars, but not `position: fixed` elements, which the sliding screens are. A WebView has no such bars and is not affected.
+- On iOS 16.1 to 26, a screen can arrive scrolled a little down instead of at its top. WebKit drops a scroll to the top while the page is scrolled less than the height of what covers the top of the WebView, such as the status bar in Safari. See [Troubleshooting](./troubleshooting#arrives-scrolled).
 - Kept screens live in memory, so a reload starts fresh.
 - The first screen after a reload or deep link has no screen behind it, so it has no swipe. The back button works.
 - Left-to-right only. The swipe starts from the left edge and goes right, also in right-to-left documents.

@@ -249,7 +249,8 @@ export class Core {
   listen(swipe: boolean) {
     const onScroll = () => {
       // Not during a slide: that scroll aims the window behind the layers.
-      // Nor while its drop is put off: the window may still be on its way.
+      // Nor while its drop is put off: its layers are still up, the window
+      // just aimed behind them.
       if (
         this.driver &&
         !this.run &&
@@ -613,8 +614,8 @@ export class Core {
 
   private beginSwipe(): Drag | null {
     const target = this.swipeTarget();
-    // Nor while a drop is put off: the window is still on its way, and would
-    // be saved as the screen's scroll.
+    // Nor while a drop is put off: the last slide's layers are still up, the
+    // window aimed behind them, and it would be saved as the screen's scroll.
     if (!target || this.dropping?.pending) return null;
 
     const { from, to, transition, fromHost, toHost } = target;

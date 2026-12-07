@@ -29,6 +29,24 @@ const inSafari =
 
 그 요소가 자기 레이어에 따로 그려지고 있습니다. 어떤 요소가 그런지는 Safari Web Inspector의 Layers 탭에서 볼 수 있습니다. `[data-stack-animating]` 아래에서 이를 꺼야 합니다. 자세한 내용은 [스크롤과 레이어](/ko/guide/scroll-and-layers#elements-on-their-own-layer-data-stack-animating)에 있습니다.
 
+## Screen이 조금 내려간 채로 도착함 (iOS 16.1~26) {#arrives-scrolled}
+
+조금만 스크롤한 Screen에서 push하거나 뒤로 가면, 다음 Screen이 그만큼 내려간 채로 보입니다.
+
+WebKit 버그이고 iOS 27에서 고쳐졌습니다. 웹뷰 위쪽을 덮는 영역(Safari의 상태 표시줄 등)이 있으면, 페이지가 그 높이보다 덜 내려가 있을 때 맨 위로 가는 스크롤이 무시됩니다. Safari에서는 피할 방법이 없습니다. Android는 해당하지 않습니다.
+
+웹뷰 앱에서는 위쪽 content inset을 두지 않으면 생기지 않습니다. 페이지가 상태 표시줄 밑까지 그려지므로, 위쪽 여백은 페이지에서 `env(safe-area-inset-top)`으로 줍니다(`viewport-fit=cover` 필요).
+
+```tsx
+// react-native-webview: 기본값이 "never"입니다. 다른 값으로 바꾸지 마세요.
+<WebView contentInsetAdjustmentBehavior="never" />
+```
+
+```swift
+// WKWebView
+webView.scrollView.contentInsetAdjustmentBehavior = .never
+```
+
 ## 긴 페이지에서 뒤로 가기가 늦게 시작됨 {#back-starts-late-on-a-long-page}
 
 뒤로 가기의 첫 프레임은 보관된 Screen의 레이아웃을 다시 계산할 때까지 기다립니다. 긴 목록에는 `content-visibility: auto`를 쓰면 됩니다. 자세한 내용은 [스크롤과 레이어](/ko/guide/scroll-and-layers#long-lists)에 있습니다.
@@ -38,8 +56,6 @@ React Router에서는 뒤로 가기도 돌아갈 Screen의 loader를 기다립�
 ## 스택 위 헤더가 튐 {#a-header-above-the-stack-jumps}
 
 `<Stack>` 위에 일반 흐름으로 놓인 헤더는 window와 함께 스크롤됩니다. 슬라이드 중에는 이 window가 레이어 뒤에서 움직입니다. 그래서 두 Screen의 스크롤 위치가 다르면 헤더가 갑자기 나타나거나 사라집니다. 헤더를 `position: fixed`로 바꾸고 Screen에 여백을 주거나, 스택 안으로 옮기면 됩니다. 자세한 내용은 [스크롤과 레이어](/ko/guide/scroll-and-layers#outside-the-stack)에 있습니다.
-
-뷰포트 높이보다 덜 내려간 상태에서 맨 위에 있는 Screen으로 슬라이드하면, 이런 헤더가 한두 프레임 동안 보이지 않기도 합니다. 자세한 내용은 [스크롤 위치 미리 맞추기](/ko/how-it-works/overview#scrolling-ahead)에 있습니다.
 
 ## Screen이 엉뚱한 곳으로 슬라이드하거나 사라짐 {#screens-slide-to-the-wrong-place-or-vanish}
 

@@ -19,12 +19,16 @@ export const scrollWindow = (y: number) =>
  * nothing moves), and the end only drops them. The root keeps the height the
  * window needs meanwhile: the lifted hosts are out of flow and the scroll
  * would clamp. Only ever more of it while the slide lasts: a document made
- * shorter clamps the window where it is, and iOS WebKit drops a scroll to the
- * top while its scroll view sits above the page (under Safari's top bar, a
- * window scrolled less than the bar's height), then draws the old scroll
- * under a window that reads 0. So the top is reached from below any bar: a
- * window less than a viewport down goes a viewport down first, and to the top
- * two frames later, each a scroll of its own for the browser.
+ * shorter clamps the window where it is. To the top it goes in one scroll,
+ * not by way of a viewport down: iOS WebKit applies the UI process's answer
+ * to a scroll over one the page has made since, so after two scrolls a frame
+ * or two apart the layout viewport can sit where the first left it for a
+ * frame (visualViewport.offsetTop off by the distance between them,
+ * composited layers blank). The way round was for a WebKit bug in iOS 16.1 to
+ * 26: a scroll to the top is dropped while the window is scrolled less than
+ * the WebView's top inset (the status bar in Safari), so there the screen
+ * arriving can show scrolled as the one left was. Whatever moves the window
+ * after it was aimed, the end of the slide measures and aims again.
  */
 export function aimOf(
   root: HTMLElement,
@@ -35,7 +39,6 @@ export function aimOf(
 ) {
   let aimed: Layer | null = null;
   let tall = 0;
-  let hop = 0; // the frame of a scroll to the top put off
 
   const grow = (height: number) => {
     owners.set(root, owner);
@@ -45,19 +48,10 @@ export function aimOf(
     grown();
   };
 
-  const stop = () => {
-    cancelAnimationFrame(hop);
-    hop = 0;
-  };
-
   return {
     /** The layer the window was last put at. */
     get aimed() {
       return aimed;
-    },
-    /** On its way to the top: the window is not where it was aimed yet. */
-    get busy() {
-      return hop !== 0;
     },
     /** `height` and `offset` when already read, before other writes. */
     at(
@@ -67,36 +61,13 @@ export function aimOf(
     ) {
       aimed = layer;
       grow(height);
-      // Already on its way to the top: aimed there again (a screen's content
-      // grew, a redirect took its place), the two frames are not cut short.
-      if (hop && Math.round(offset) <= 0) return;
-      stop();
-
       // By the pixel: a window half a pixel down, or pulled above the page,
-      // is at the top as far as the browser's bar goes.
-      const view = document.documentElement.clientHeight;
-      const from = Math.round(scrollY);
-      const to = Math.max(0, Math.round(offset));
-      // Rounded to decide only: the window goes where the screen was, to the
+      // is at the top. Further down it goes where the screen was, to the
       // fraction, so the scroll that settles it after the drop moves nothing.
-      if (to > 0 || from <= 0 || from >= view)
-        return scrollWindow(to > 0 ? offset : 0);
-
-      grow(2 * view);
-      scrollWindow(view);
-      hop = requestAnimationFrame(() => {
-        hop = requestAnimationFrame(() => {
-          hop = 0;
-          scrollWindow(0);
-        });
-      });
+      scrollWindow(Math.round(offset) > 0 ? offset : 0);
     },
     /** Lets the root size to its content again, unless another slide holds it. */
     release() {
-      // Let go on its way to the top (the stack unmounted, or another slide
-      // began): it goes there.
-      if (hop) scrollWindow(0);
-      stop();
       if (owners.get(root) === owner) root.style.removeProperty("min-height");
     },
   };

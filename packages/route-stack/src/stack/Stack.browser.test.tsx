@@ -1,7 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
 import {
   finishSlide,
-  frame,
   hosts,
   lifted,
   pauseSlide,
@@ -185,8 +184,8 @@ describe("Stack", () => {
     await scrolled(700);
     app.push(at("/post"));
     pauseSlide();
-    // Once the window is where the slide put it (aim.ts): someone else's
-    // scroll before that would be undone on its way.
+    // Once the slide has aimed the window (aim.ts): a scroll before that
+    // would be overwritten by it.
     await until(() => scrollY === 0, "the window aimed");
     scrollTo(0, 300);
 
@@ -212,66 +211,24 @@ describe("Stack", () => {
     logged.splice(0); // its late-scroll warning is the point
   });
 
-  // The window's way to the top (aim.ts), through the stack: what observes the
-  // screens' content aims again in the first frame, and must not cut it short.
-  test("a push from near the top takes the window a viewport down, then to the top two frames later", async () => {
+  // By way of a viewport down, iOS WebKit left the page's layout viewport
+  // there for a frame (aim.ts).
+  test("a push from near the top takes the window straight to the top", async () => {
     app = mount();
     await scrolled(50);
-    const seen: [y: number, frame: number][] = [];
-    let frames = 0;
-    const count = () => {
-      frames++;
-      if (lifted().length) requestAnimationFrame(count);
-    };
-    const onScroll = () => seen.push([Math.round(scrollY), frames]);
+    const seen: number[] = [];
+    const onScroll = () => seen.push(Math.round(scrollY));
     addEventListener("scroll", onScroll);
     try {
       app.push(at("/post"));
-      requestAnimationFrame(count);
       await settled();
     } finally {
       removeEventListener("scroll", onScroll);
     }
-    const down = seen.find(
-      ([y]) => y === document.documentElement.clientHeight,
-    );
-    const top = seen.find(([y]) => y === 0);
-    expect(down && top).toBeTruthy();
-    expect(top![1] - down![1]).toBeGreaterThanOrEqual(2);
+    // Every position the window was seen at on its way.
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every((y) => y === 0)).toBe(true);
     expect(scrollY).toBe(0);
-  });
-
-  // The settle's own scroll to the screen would cut the window's way short:
-  // to the top from under where a browser's bar can be.
-  test("a slide ended while the window is on its way leaves it on its way", async () => {
-    app = mount();
-    await scrolled(50);
-    const done = movesAndDrop();
-    app.push(at("/post"));
-    finishSlide();
-    // The settle, in the task the slide's end resolves in: before a frame.
-    await new Promise((resolve) => setTimeout(resolve));
-    expect(lifted()).toHaveLength(2);
-    expect(Math.round(scrollY)).toBe(document.documentElement.clientHeight);
-    await settled();
-    const times = done();
-    expect(scrollY).toBe(0);
-    expect(times.dropped).toBeGreaterThan(times.moved);
-  });
-
-  // Ended a frame into the window's way to the top: its last move is still to
-  // come, and the layers must not drop in that frame either.
-  test("a slide ended between the window's two moves drops a frame after the second", async () => {
-    app = mount();
-    await scrolled(50);
-    const done = movesAndDrop();
-    app.push(at("/post"));
-    await frame();
-    finishSlide();
-    await settled();
-    const times = done();
-    expect(scrollY).toBe(0);
-    expect(times.dropped).toBeGreaterThan(times.moved);
   });
 
   // The page's own smooth scrolling would take the window there over many

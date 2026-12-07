@@ -67,7 +67,7 @@ Steps 2 to 4 happen before the browser paints, so the first frame already shows 
 
 A layer shows its content at its saved scroll by offsetting it, while the real window scroll sits behind the layers. Before a slide ends, the window is moved to where the arriving screen will sit. Then dropping the layers changes nothing on screen.
 
-Dropping the layers and jumping the scroll in the same frame made iOS WebKit paint a blank frame. Scrolling ahead avoids that. A window scrolled less than one viewport first jumps one viewport down, then goes to the top two frames later. iOS Safari drops a scroll to the top while the window sits under its top bar, and draws the screen shifted.
+Moving the scroll in the frame the layers drop makes iOS show a blank frame. On iOS 16.1 to 26 the arriving screen can show scrolled a little down (see [Limitations](/reference/limitations#browsers)).
 
 The window moves at these times:
 
@@ -76,7 +76,6 @@ The window moves at these times:
 
 What this means outside the layers:
 
-- A header in the normal flow above the stack is out of view for a frame or two when a slide goes to a screen at the top from less than a viewport down.
 - A `scroll` listener on the window sees these moves.
 
 ## A swipe back {#a-swipe-back}
