@@ -30,11 +30,10 @@ afterEach(() => {
   scrollTo(0, 0);
 });
 
-// One scroll, never two close together: iOS WebKit applies its answer to a
-// scroll over one the page has made since, and for a frame
-// visualViewport.offsetTop is off by the distance between the two. (By way of
-// a viewport down, as Safari before iOS 27 needs from under its bar, a bar an
-// app keeps above the keyboard jumped off screen.)
+// Not by way of a viewport down: iOS WebKit applies its answer to a scroll
+// over one the page has made since, and for a frame visualViewport.offsetTop
+// was off by the distance between the two (a bar an app keeps above the
+// keyboard jumped off screen).
 test("the window goes to the top in one scroll, from however little down", async () => {
   const made = page(3000);
   root = made.root;
@@ -54,17 +53,6 @@ test("the window goes to the top in one scroll, from however little down", async
   } finally {
     scrolls.mockRestore();
   }
-  control.end(made.enter, true);
-});
-
-test("from a viewport down or more, the window goes straight to the top", () => {
-  const made = page(3000);
-  root = made.root;
-  scrollTo(0, view() + 100);
-  made.leave.scroll = view() + 100;
-  const control = slide(made.enter, made.leave, fast, false);
-  control.aim("enter");
-  expect(scrollY).toBe(0);
   control.end(made.enter, true);
 });
 

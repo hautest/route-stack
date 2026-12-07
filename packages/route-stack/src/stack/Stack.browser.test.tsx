@@ -184,8 +184,8 @@ describe("Stack", () => {
     await scrolled(700);
     app.push(at("/post"));
     pauseSlide();
-    // Once the window is where the slide put it (aim.ts): someone else's
-    // scroll before that would be undone on its way.
+    // Once the slide has aimed the window (aim.ts): a scroll before that
+    // would be overwritten by it.
     await until(() => scrollY === 0, "the window aimed");
     scrollTo(0, 300);
 
@@ -211,8 +211,8 @@ describe("Stack", () => {
     logged.splice(0); // its late-scroll warning is the point
   });
 
-  // One scroll (aim.ts): by way of a viewport down, iOS WebKit left the
-  // page's layout viewport there for a frame.
+  // By way of a viewport down, iOS WebKit left the page's layout viewport
+  // there for a frame (aim.ts).
   test("a push from near the top takes the window straight to the top", async () => {
     app = mount();
     await scrolled(50);
@@ -225,7 +225,9 @@ describe("Stack", () => {
     } finally {
       removeEventListener("scroll", onScroll);
     }
-    expect(seen).not.toContain(document.documentElement.clientHeight);
+    // Every position the window was seen at on its way.
+    expect(seen.length).toBeGreaterThan(0);
+    expect(seen.every((y) => y === 0)).toBe(true);
     expect(scrollY).toBe(0);
   });
 

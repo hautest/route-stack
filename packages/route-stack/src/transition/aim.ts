@@ -19,16 +19,16 @@ export const scrollWindow = (y: number) =>
  * nothing moves), and the end only drops them. The root keeps the height the
  * window needs meanwhile: the lifted hosts are out of flow and the scroll
  * would clamp. Only ever more of it while the slide lasts: a document made
- * shorter clamps the window where it is. One scroll, never two close
- * together: iOS WebKit applies the UI process's answer to a scroll over one
- * the page has made since, and for a frame the layout viewport sits where the
- * first left it (visualViewport.offsetTop off by the distance between them,
- * composited layers blank). So the top is not reached by way of a viewport
- * down, which is what Safari before iOS 27 asks for: it drops a scroll to the
- * top while the window sits under its bar, and the screen arriving shows
- * scrolled as the one left was. Where the browser moves the window afterwards
- * (Safari's bar coming back at the top), the end of the slide measures and
- * aims again.
+ * shorter clamps the window where it is. To the top it goes in one scroll,
+ * not by way of a viewport down: iOS WebKit applies the UI process's answer
+ * to a scroll over one the page has made since, so after two scrolls a frame
+ * or two apart the layout viewport can sit where the first left it for a
+ * frame (visualViewport.offsetTop off by the distance between them,
+ * composited layers blank). The way round was for a WebKit bug in iOS 16.1 to
+ * 26: a scroll to the top is dropped while the window is scrolled less than
+ * the WebView's top inset (the status bar in Safari), so there the screen
+ * arriving can show scrolled as the one left was. Whatever moves the window
+ * after it was aimed, the end of the slide measures and aims again.
  */
 export function aimOf(
   root: HTMLElement,

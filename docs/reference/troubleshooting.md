@@ -29,6 +29,14 @@ The browser slid the page itself, so the stack does not slide it a second time. 
 
 The element is drawn on its own layer; Safari Web Inspector's Layers tab shows which elements are. Turn that off under `[data-stack-animating]`. See [Scroll & Layers](/guide/scroll-and-layers#elements-on-their-own-layer-data-stack-animating).
 
+## A screen arrives scrolled a little down (iOS 16.1 to 26) {#arrives-scrolled}
+
+After a push or a back from a screen scrolled only a little, the next screen shows scrolled by the same amount. The user can scroll it back up.
+
+This is a WebKit bug, fixed in iOS 27. A scroll to the top is dropped while the page is scrolled less than the height of what covers the top of the WebView. In Safari that is the status bar, 62px on an iPhone 17 Pro. Any page that calls `scrollTo(0, 0)` there behaves the same.
+
+A WebView that starts below the status bar has nothing over its top and is not affected. In your own app, lay the WebView out that way, with no top content inset.
+
 ## Back starts late on a long page
 
 The first frame of a back waits for the kept screen to be laid out again. Use `content-visibility: auto` on long lists: see [Scroll & Layers](/guide/scroll-and-layers#long-lists).

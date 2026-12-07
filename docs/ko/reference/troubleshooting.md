@@ -29,6 +29,14 @@ const inSafari =
 
 그 요소가 자기 레이어에 따로 그려지고 있습니다. 어떤 요소가 그런지는 Safari Web Inspector의 Layers 탭에서 볼 수 있습니다. `[data-stack-animating]` 아래에서 이를 꺼야 합니다. 자세한 내용은 [스크롤과 레이어](/ko/guide/scroll-and-layers#elements-on-their-own-layer-data-stack-animating)에 있습니다.
 
+## Screen이 조금 내려간 채로 도착함 (iOS 16.1~26) {#arrives-scrolled}
+
+조금만 스크롤한 Screen에서 push하거나 뒤로 가면, 다음 Screen이 그만큼 내려간 채로 보입니다. 사용자가 직접 위로 스크롤하면 맨 위로 돌아갑니다.
+
+WebKit 버그이고 iOS 27에서 고쳐졌습니다. 웹뷰 위쪽을 덮는 영역이 있을 때, 페이지가 그 높이보다 덜 내려가 있으면 맨 위로 가는 스크롤이 무시됩니다. Safari에서는 상태 표시줄이 그 영역이고, iPhone 17 Pro에서 62px입니다. 이 조건에서는 `scrollTo(0, 0)`을 부르는 다른 페이지도 똑같이 동작합니다.
+
+상태 표시줄 아래에서 시작하는 웹뷰는 위쪽을 덮는 것이 없어서 해당하지 않습니다. 직접 만드는 앱이라면 웹뷰를 이렇게 배치하고 위쪽 content inset을 주지 않으면 됩니다.
+
 ## 긴 페이지에서 뒤로 가기가 늦게 시작됨 {#back-starts-late-on-a-long-page}
 
 뒤로 가기의 첫 프레임은 보관된 Screen의 레이아웃을 다시 계산할 때까지 기다립니다. 긴 목록에는 `content-visibility: auto`를 쓰면 됩니다. 자세한 내용은 [스크롤과 레이어](/ko/guide/scroll-and-layers#long-lists)에 있습니다.

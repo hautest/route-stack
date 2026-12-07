@@ -54,7 +54,7 @@ export interface SlideControl {
   /**
    * Drops the layers: `current`, the screen to show (a layer or not), stays
    * shown, the others hidden. The window is put at its scroll first, behind
-   * the layers, and they drop a frame after its last move. `now`: another slide
+   * the layers: where that moves it, they drop a frame later. `now`: another slide
    * lifts the same hosts right after, and aims the window itself.
    */
   end(current: Layer | null, now?: boolean): void;
@@ -366,10 +366,9 @@ export function slide(
         Math.max(0, Math.round(offsetOf(shown as Layer)));
       if (now || !shown || there()) return drop();
 
-      // A slide played to its end aims the window first: logged, so a blank
-      // frame can be traced to it. A slide cut by a navigation without
-      // animation is the expected case, as one the browser scrolled under
-      // (Safari's bar coming back at the top).
+      // A slide played to its end has aimed the window already, so something
+      // moved it since: logged, so a blank frame can be traced to it. A slide
+      // cut by a navigation without animation is the expected case.
       if (rested) log("late-scroll", { scrollY, want: offsetOf(shown) });
       motion.pause();
       aim.at(shown);
