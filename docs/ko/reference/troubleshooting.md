@@ -31,11 +31,21 @@ const inSafari =
 
 ## Screen이 조금 내려간 채로 도착함 (iOS 16.1~26) {#arrives-scrolled}
 
-조금만 스크롤한 Screen에서 push하거나 뒤로 가면, 다음 Screen이 그만큼 내려간 채로 보입니다. 사용자가 직접 위로 스크롤하면 맨 위로 돌아갑니다.
+조금만 스크롤한 Screen에서 push하거나 뒤로 가면, 다음 Screen이 그만큼 내려간 채로 보입니다.
 
-WebKit 버그이고 iOS 27에서 고쳐졌습니다. 웹뷰 위쪽을 덮는 영역이 있을 때, 페이지가 그 높이보다 덜 내려가 있으면 맨 위로 가는 스크롤이 무시됩니다. Safari에서는 상태 표시줄이 그 영역이고, iPhone 17 Pro에서 62px입니다. 이 조건에서는 `scrollTo(0, 0)`을 부르는 다른 페이지도 똑같이 동작합니다.
+WebKit 버그이고 iOS 27에서 고쳐졌습니다. 웹뷰 위쪽을 덮는 영역(Safari의 상태 표시줄 등)이 있으면, 페이지가 그 높이보다 덜 내려가 있을 때 맨 위로 가는 스크롤이 무시됩니다. Safari에서는 피할 방법이 없습니다. Android는 해당하지 않습니다.
 
-상태 표시줄 아래에서 시작하는 웹뷰는 위쪽을 덮는 것이 없어서 해당하지 않습니다. 직접 만드는 앱이라면 웹뷰를 이렇게 배치하고 위쪽 content inset을 주지 않으면 됩니다.
+웹뷰 앱에서는 위쪽 content inset을 두지 않으면 생기지 않습니다. 페이지가 상태 표시줄 밑까지 그려지므로, 위쪽 여백은 페이지에서 `env(safe-area-inset-top)`으로 줍니다(`viewport-fit=cover` 필요).
+
+```tsx
+// react-native-webview: 기본값이 "never"입니다. 다른 값으로 바꾸지 마세요.
+<WebView contentInsetAdjustmentBehavior="never" />
+```
+
+```swift
+// WKWebView
+webView.scrollView.contentInsetAdjustmentBehavior = .never
+```
 
 ## 긴 페이지에서 뒤로 가기가 늦게 시작됨 {#back-starts-late-on-a-long-page}
 

@@ -31,11 +31,21 @@ The element is drawn on its own layer; Safari Web Inspector's Layers tab shows w
 
 ## A screen arrives scrolled a little down (iOS 16.1 to 26) {#arrives-scrolled}
 
-After a push or a back from a screen scrolled only a little, the next screen shows scrolled by the same amount. The user can scroll it back up.
+After a push or a back from a screen scrolled only a little, the next screen shows scrolled by the same amount.
 
-This is a WebKit bug, fixed in iOS 27. A scroll to the top is dropped while the page is scrolled less than the height of what covers the top of the WebView. In Safari that is the status bar, 62px on an iPhone 17 Pro. Any page that calls `scrollTo(0, 0)` there behaves the same.
+This is a WebKit bug, fixed in iOS 27. When something covers the top of the WebView (the status bar in Safari), a scroll to the top is dropped while the page is scrolled less than its height. In Safari there is no way around it. Android is not affected.
 
-A WebView that starts below the status bar has nothing over its top and is not affected. In your own app, lay the WebView out that way, with no top content inset.
+In a WebView app, give the WebView no top content inset and it does not happen. The page then draws under the status bar, so pad its top with `env(safe-area-inset-top)` (needs `viewport-fit=cover`).
+
+```tsx
+// react-native-webview: "never" is the default. Keep it.
+<WebView contentInsetAdjustmentBehavior="never" />
+```
+
+```swift
+// WKWebView
+webView.scrollView.contentInsetAdjustmentBehavior = .never
+```
 
 ## Back starts late on a long page
 
